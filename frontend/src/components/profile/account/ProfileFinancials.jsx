@@ -6,6 +6,7 @@ import { useAuth } from "../../../helpers/AuthContent";
 import { CARD } from "../../../styles/darkTokens";
 import { EmptyState, ErrorBanner, FinancialGroup, buildFinancialItemGroups } from "../../layouts/profile/ProfileUiKit";
 import LoadingSpinner from "../../loaders/LoadingSpinner";
+import { CURRENCY, formatMoney } from "../../../helpers/currency";
 
 const BLUE = "#60a5fa";
 const TEAL = "#4fd1c5";
@@ -15,7 +16,7 @@ const GREEN = "#BAD659";
 
 const money = (n) => {
   const v = Math.round(Number(n) || 0);
-  return `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US")}`;
+  return formatMoney(v);
 };
 
 const Panel = ({ title, hint, children }) => (
@@ -32,7 +33,7 @@ const Legend = ({ items }) => (
       <div key={it.label} className="flex items-center gap-2.5 text-[13px]">
         <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: it.color }} />
         <span className="flex-1 text-white/70">{it.label}</span>
-        <span className="tabular-nums text-white">{money(it.value)}</span>
+        <span className="whitespace-nowrap tabular-nums text-white">{money(it.value)}</span>
       </div>
     ))}
   </div>
@@ -126,8 +127,8 @@ const ProfileFinancials = ({ username }) => {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Panel title={t("account.finWhereTitle")} hint={t("account.finWhereHint")}>
           <Donut
-            center={money(Math.max(0, balance) + inPlay)}
-            centerLabel={t("account.finTotal")}
+            center={Math.round(Math.max(0, balance) + inPlay).toLocaleString("en-US")}
+            centerLabel={`${CURRENCY} ${t("account.finTotal")}`}
             items={[
               { label: t("account.available"), value: Math.max(0, balance), color: BLUE },
               { label: t("account.openPositions"), value: inPlay, color: TEAL },

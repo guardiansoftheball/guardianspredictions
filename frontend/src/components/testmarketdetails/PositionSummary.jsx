@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatMoney } from "../../helpers/currency";
 
 const YES_COLOR = "#BAD659";
 const NO_COLOR = "#fb5b6b";
@@ -15,7 +16,7 @@ export const normalizePosition = (data) => {
   };
 };
 
-const money = (n) => `$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+const money = (n) => formatMoney(Math.abs(n));
 
 const InfoTip = ({ text, label }) => {
   const [open, setOpen] = useState(false);

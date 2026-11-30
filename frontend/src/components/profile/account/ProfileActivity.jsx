@@ -6,6 +6,7 @@ import { useAuth } from "../../../helpers/AuthContent";
 import { CARD } from "../../../styles/darkTokens";
 import { EmptyState, ErrorBanner } from "../../layouts/profile/ProfileUiKit";
 import LoadingSpinner from "../../loaders/LoadingSpinner";
+import { formatMoney } from "../../../helpers/currency";
 
 const PAGE = 20;
 const FILTERS = ["all", "buy", "sell"];
@@ -73,7 +74,7 @@ const ActivityRow = ({ item, locale, t, thirdPerson }) => {
       </div>
       <div className="shrink-0 text-right">
         <div className="text-[14px] font-semibold tabular-nums text-white">
-          {isSell ? t("account.activityShares", { count: item.amount }) : `$${item.amount.toLocaleString("en-US")}`}
+          {isSell ? t("account.activityShares", { count: item.amount }) : formatMoney(item.amount)}
         </div>
         <div className="text-[12px] text-white/40">{timeAgo(item.placedAt, locale)}</div>
       </div>

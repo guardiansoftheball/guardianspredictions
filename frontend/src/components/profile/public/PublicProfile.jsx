@@ -7,12 +7,13 @@ import { usePerformance, summarize } from "../../layouts/profile/PerformanceSect
 import ProfilePnlChart from "../account/ProfilePnlChart";
 import { PositionsList } from "../account/ProfilePositions";
 import ProfileActivity from "../account/ProfileActivity";
+import { formatMoney } from "../../../helpers/currency";
 
 const TABS = ["positions", "activity"];
 
 const money = (n) => {
   const v = Math.round(Number(n) || 0);
-  return `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US")}`;
+  return formatMoney(v);
 };
 const signedMoney = (n) => `${n > 0 ? "+" : ""}${money(n)}`;
 const tone = (n) => (n > 0 ? "text-[#C6E06C]" : n < 0 ? "text-[#fb8b96]" : "text-white");

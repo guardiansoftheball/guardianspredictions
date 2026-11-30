@@ -5,6 +5,7 @@ import { CARD } from "../../../styles/darkTokens";
 import { EmptyState, ErrorBanner } from "../../layouts/profile/ProfileUiKit";
 import { usePerformance } from "../../layouts/profile/PerformanceSection";
 import LoadingSpinner from "../../loaders/LoadingSpinner";
+import { formatMoney } from "../../../helpers/currency";
 
 const FILTERS = {
   all: () => true,
@@ -13,7 +14,7 @@ const FILTERS = {
   lost: (r) => r.isResolved && r.pnl <= 0,
 };
 
-const money = (n) => `$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+const money = (n) => formatMoney(Math.abs(n));
 
 const SideChip = ({ outcome, shares, t }) => {
   const isYes = outcome === "YES";
@@ -39,7 +40,7 @@ const PositionRow = ({ row, t }) => {
       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-white/[0.06] px-5 py-4 no-underline transition-colors first:border-t-0 hover:bg-white/[0.03] md:grid-cols-[minmax(0,1fr)_90px_90px_110px]"
     >
       <div className="min-w-0">
-        <div className="truncate text-[15px] font-semibold text-white">{row.title || t("profile.unknownMarket")}</div>
+        <div className="line-clamp-2 text-[15px] font-semibold leading-snug text-white sm:truncate">{row.title || t("profile.unknownMarket")}</div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {row.yesShares > 0 && <SideChip outcome="YES" shares={row.yesShares} t={t} />}
           {row.noShares > 0 && <SideChip outcome="NO" shares={row.noShares} t={t} />}

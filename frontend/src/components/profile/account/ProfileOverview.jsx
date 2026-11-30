@@ -6,10 +6,11 @@ import { CARD } from "../../../styles/darkTokens";
 import { ErrorBanner } from "../../layouts/profile/ProfileUiKit";
 import { usePerformance, summarize, PerformanceView } from "../../layouts/profile/PerformanceSection";
 import ProfilePnlChart from "./ProfilePnlChart";
+import { formatMoney } from "../../../helpers/currency";
 
 const money = (n) => {
   const v = Math.round(Number(n) || 0);
-  return `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US")}`;
+  return formatMoney(v);
 };
 
 const Panel = ({ children, className = "" }) => (
@@ -19,7 +20,7 @@ const Panel = ({ children, className = "" }) => (
 const Stat = ({ label, value }) => (
   <div style={CARD} className="min-w-0 px-4 py-3">
     <div className="text-[11px] leading-tight text-white/50 sm:text-[12px]">{label}</div>
-    <div className="mt-1 text-[15px] font-semibold tabular-nums text-white">{value}</div>
+    <div className="mt-1 whitespace-nowrap text-[14px] font-semibold tabular-nums text-white sm:text-[15px]">{value}</div>
   </div>
 );
 

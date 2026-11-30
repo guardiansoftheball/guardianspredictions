@@ -1,5 +1,6 @@
 import React from "react";
 import { FONT, FONT_HEAD, COLOR } from "../../styles/darkTokens";
+import { CURRENCY } from "../../helpers/currency";
 
 const DIVIDER = "1px solid rgba(255,255,255,0.06)";
 
@@ -36,7 +37,6 @@ const AmountInput = ({ value, onChange, onPlus, onMinus }) => (
   >
     <StepButton side="left" onClick={onMinus}>−</StepButton>
     <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "2px", padding: "10px 0" }}>
-      <span style={{ font: `700 17px ${FONT}`, color: COLOR.muted }}>$</span>
       <input
         type="number"
         min="1"
@@ -53,6 +53,7 @@ const AmountInput = ({ value, onChange, onPlus, onMinus }) => (
           MozAppearance: "textfield",
         }}
       />
+      <span style={{ font: `700 15px ${FONT}`, color: COLOR.muted }}>{CURRENCY}</span>
     </div>
     <StepButton side="right" onClick={onPlus}>+</StepButton>
   </div>

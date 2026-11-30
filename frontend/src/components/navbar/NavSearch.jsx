@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { searchMarkets } from "../../api/marketsApi";
+import { formatMoney } from "../../helpers/currency";
 
 const MAX_RESULTS = 6;
 
@@ -126,7 +127,7 @@ const NavSearch = ({ t }) => {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] text-white">{r.title}</span>
                   <span className="text-[12px] text-white/40">
-                    {r.resolved ? t("filters.resolved") : `Vol. $${Math.round(r.volume).toLocaleString("en-US")}`}
+                    {r.resolved ? t("filters.resolved") : `Vol. ${formatMoney(r.volume)}`}
                   </span>
                 </span>
                 {r.pct != null && <span className="shrink-0 text-[14px] font-semibold tabular-nums text-white/85">{r.pct}%</span>}

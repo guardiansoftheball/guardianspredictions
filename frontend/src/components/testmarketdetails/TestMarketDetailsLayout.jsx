@@ -52,6 +52,7 @@ import PositionSummary, { normalizePosition } from "./PositionSummary";
 import RelatedMarkets from "./RelatedMarkets";
 import { getFlag, isCrest } from "../../helpers/countryFlags";
 import AmountInput from "./AmountInput";
+import { formatMoney, formatMoneyCompact } from "../../helpers/currency";
 
 // ─── design tokens ────────────────────────────────────────────────────────────
 const FONT_BODY = FONT;
@@ -193,7 +194,7 @@ function ChartSkeleton({ isMobile, volume }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: showVolume ? "space-between" : "flex-end", marginBottom: "12px" }}>
         {showVolume && (
           <span style={{ font: `600 13px ${FONT_BODY}`, color: "#5d7189" }}>
-            + ${Number(volume || 0).toLocaleString()}
+            + {formatMoney(volume)}
           </span>
         )}
         <div role="group" aria-label={t("chart.rangeSelector")} style={{ display: "flex", gap: "0" }}>
@@ -243,7 +244,7 @@ function TradePanelSkeleton({ options, binary }) {
                   <span style={{ width: 7, height: 7, borderRadius: 999, background: theme.color }} />
                   {o.label}
                 </span>
-                <span style={{ color: theme.text }}>{o.pct}¢</span>
+                <span style={{ color: theme.text }}>{o.pct}%</span>
               </div>
             );
           })}
@@ -1256,7 +1257,7 @@ function MCYesNoButton({ outcome, label, price, active, onClick }) {
         color: active ? "#000" : accentText,
       }}
     >
-      {label}{price != null && ` ${price}¢`}
+      {label}{price != null && ` ${price}%`}
     </button>
   );
 }
@@ -1744,7 +1745,7 @@ function MultiChoiceTradePanel({
               gap: "8px",
             }}
           >
-            <StatRow label={t('marketDetails.avgPrice')} value={`${priceCentsOutcome}¢`} />
+            <StatRow label={t('marketDetails.avgPrice')} value={`${priceCentsOutcome}%`} />
             <StatRow
               label={t('marketDetails.newProbability')}
               value={
@@ -1989,7 +1990,7 @@ function MultiChoiceTradePanel({
                   <div style={{ width: "1px", height: "24px", background: "rgba(255,255,255,0.10)" }} />
                   <div style={{ textAlign: "right" }}>
                     <div style={{ font: `800 16px ${FONT_HEAD}`, color: YES_TEXT }}>
-                      ${maxSellCredits} <span style={{ font: `500 11px ${FONT_BODY}`, color: MUTED }}>{t("marketDetails.sellable")}</span>
+                      {formatMoney(maxSellCredits)} <span style={{ font: `500 11px ${FONT_BODY}`, color: MUTED }}>{t("marketDetails.sellable")}</span>
                     </div>
                   </div>
                 </div>
@@ -2208,7 +2209,7 @@ function OptionRow({ answer, index, total, selected, onClick }) {
           color: selected ? theme.text : MUTED,
         }}
       >
-        {priceCents}¢
+        {priceCents}%
       </span>
     </button>
   );
@@ -2876,16 +2877,16 @@ function MarketLayout({
           {skeleton && previewVolume == null ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
               </svg>
               <SkelText>0.0k {t('marketDetails.vol')}</SkelText>
             </span>
           ) : (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
               </svg>
-              {fmt(skeleton ? previewVolume : totalVolume)} {t('marketDetails.vol')}
+              {formatMoneyCompact(skeleton ? previewVolume : totalVolume)} {t('marketDetails.vol')}
             </span>
           )}
           {numUsers != null && (
@@ -3611,7 +3612,7 @@ function BinaryChart({
         marginBottom: "12px",
       }}>
         <span style={{ font: `600 13px ${FONT_BODY}`, color: "#5d7189" }}>
-          + ${Number(totalVolume || 0).toLocaleString()}
+          + {formatMoney(totalVolume)}
         </span>
         <div role="group" aria-label={t("chart.rangeSelector")} style={{ display: "flex", gap: "0" }}>
           {BC_RANGES.map((r) => (
@@ -4158,7 +4159,7 @@ function ResolvedPanel({ result, yesLabel, noLabel, yesPct, noPct }) {
             }}
           >
             <div style={{ font: `700 13px ${FONT_BODY}`, color }}>{label}</div>
-            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}¢</div>
+            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}%</div>
           </div>
         ))}
       </div>
@@ -4224,7 +4225,7 @@ function ClosedPanel({ yesLabel, noLabel, yesPct, noPct }) {
             }}
           >
             <div style={{ font: `700 13px ${FONT_BODY}`, color }}>{label}</div>
-            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}¢</div>
+            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}%</div>
           </div>
         ))}
       </div>
@@ -4275,7 +4276,7 @@ function NotLoggedInPanel({ yesLabel, noLabel, yesPct, noPct }) {
             onMouseLeave={(e) => e.currentTarget.style.background = bg}
           >
             <div style={{ font: `700 13px ${FONT_BODY}`, color }}>{label}</div>
-            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}¢</div>
+            <div style={{ font: `800 17px ${FONT_HEAD}`, color }}>{pct}%</div>
           </div>
         ))}
       </div>

@@ -233,7 +233,7 @@
     "filterSells": "Ventas",
     "activityBought": "Compraste",
     "activitySold": "Vendiste",
-    "activityAt": "a {{price}}¢",
+    "activityAt": "a {{price}}%",
     "activityShares_one": "{{count}} acción",
     "activityShares_other": "{{count}} acciones",
     "noActivity": "Todavía no hay actividad",

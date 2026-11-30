@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { API_URL } from "../config";
 import { getFlag, getFlagFromText } from "../helpers/countryFlags";
+import { formatMoney } from "../helpers/currency";
 
 /**
  * Fetches active markets from the API and transforms them into card-ready data.
@@ -243,6 +244,5 @@ function toQuestionCard(item, status = "active") {
 }
 
 function formatPool(volume) {
-  if (!volume || volume === 0) return "$0.00";
-  return `$${volume.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return formatMoney(volume, { decimals: 2 });
 }

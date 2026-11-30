@@ -233,7 +233,7 @@
     "filterSells": "Sells",
     "activityBought": "Bought",
     "activitySold": "Sold",
-    "activityAt": "at {{price}}¢",
+    "activityAt": "at {{price}}%",
     "activityShares_one": "{{count}} share",
     "activityShares_other": "{{count}} shares",
     "noActivity": "No activity yet",

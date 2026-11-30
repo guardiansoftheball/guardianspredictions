@@ -21,6 +21,7 @@ import { listMarketTags } from "../../api/marketTagsApi";
 import { CARD_ELEVATED, FONT, FONT_HEAD, COLOR, PAGE_MAX_WIDTH } from "../../styles/darkTokens";
 import { useWatchlist } from "../../hooks/useWatchlist";
 import { WATCHLIST_PATH } from "../../hooks/useWatchToggle";
+import { formatMoney, formatMoneyCompact } from "../../helpers/currency";
 const NAV_LINKS = [
   { labelKey: "nav.trending", to: "/", Icon: HomeSVG },
   { labelKey: "nav.markets", to: "/new-markets", Icon: MarketsSVG },
@@ -136,11 +137,6 @@ const UserChip = ({
   };
 
   const initials = (username || "?").slice(0, 2).toUpperCase();
-  const fmt = (n) => {
-    if (n == null) return "—";
-    if (n >= 100000) return (n / 1000).toFixed(1) + "k";
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  };
 
   // Close when navbar hides on scroll
   useEffect(() => {
@@ -243,7 +239,7 @@ const UserChip = ({
                 @{username}
               </div>
               <div style={{ fontSize: "12px", color: COLOR.muted, marginTop: "2px" }}>
-                {t("nav.balance")} <span style={{ color: COLOR.text }}>${fmt(credit)}</span>
+                {t("nav.balance")} <span style={{ color: COLOR.text }}>{credit == null ? "—" : formatMoney(credit)}</span>
               </div>
             </div>
           </div>
@@ -810,7 +806,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
               aria-label={t('nav.balance')}
               style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: "15px", fontWeight: 500, color: COLOR.yesText, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
             >
-              $ {userCredit == null ? "—" : Math.round(userCredit).toLocaleString("en-US")}
+              {userCredit == null ? "—" : formatMoney(userCredit)}
             </button>
             <button
               type="button"
@@ -940,11 +936,11 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
             <button
               type="button"
               onClick={handleProfile}
-              aria-label={`${t('nav.myBets')}: $${userCredit != null ? Math.round(userCredit) : "—"}`}
+              aria-label={`${t('nav.myBets')}: ${userCredit != null ? formatMoney(userCredit) : "—"}`}
               className="rounded-full px-2.5 py-1.5 text-[16px] font-semibold tabular-nums text-white"
             >
               {userCredit != null
-                ? "$" + (userCredit >= 1000 ? (userCredit / 1000).toFixed(1) + "k" : String(Math.round(userCredit)))
+                ? formatMoneyCompact(userCredit)
                 : "—"}
             </button>
             <button
@@ -974,7 +970,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
               <div className="truncate text-[15px] font-semibold text-white">@{username}</div>
               <div className="text-[13px] text-white/50">
                 {userCredit != null
-                  ? "$" + (userCredit >= 1000 ? (userCredit / 1000).toFixed(1) + "k" : String(Math.round(userCredit)))
+                  ? formatMoneyCompact(userCredit)
                   : "—"}
               </div>
             </div>

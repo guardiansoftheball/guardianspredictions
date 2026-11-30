@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "../../../hooks/useToast";
 import { FONT, FONT_HEAD, COLOR } from "../../../styles/darkTokens";
 import logoSrc from "../../../assets/logo/logo.png";
+import { formatMoney } from "../../../helpers/currency";
 
 const OPTION_COLORS = [
   "#BAD659", "#fb5b6b", "#6b7f96", "#a78bfa", "#f6ad55", "#4fd1c5",
@@ -520,7 +521,7 @@ export default function ShareModal({
                   </span>
                 )}
                 {totalVolume > 0 && (
-                  <span>${totalVolume.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span>{formatMoney(totalVolume, { decimals: 2 })}</span>
                 )}
                 {closesLabel && (
                   <span>{closesLabel}</span>

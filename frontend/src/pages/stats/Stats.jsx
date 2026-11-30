@@ -399,7 +399,7 @@ const Stats = () => {
           {/* Money Created Section */}
           <div className="bg-gray-700 rounded-lg p-6">
             <h3 className="text-xl font-semibold text-white mb-4 flex items-center">
-              💰 {t('stats.metrics.moneyCreated')}
+              {t('stats.metrics.moneyCreated')}
               <span className="ml-2 text-sm text-gray-400">({t('stats.metrics.totalSystemCapacity')})</span>
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

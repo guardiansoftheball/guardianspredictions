@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { API_URL } from "../../../config";
 import { CARD } from "../../../styles/darkTokens";
+import { formatMoney } from "../../../helpers/currency";
 
 const DAY = 86400000;
 const RANGES = [
@@ -17,7 +18,7 @@ const RED = "#fb8b96";
 
 const money = (n) => {
   const v = Math.round(Number(n) || 0);
-  return `${v > 0 ? "+" : v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US")}`;
+  return formatMoney(v, { signed: true });
 };
 
 // There is no stored P&L history, so the curve is rebuilt from what we know:
@@ -97,17 +98,17 @@ const ProfilePnlChart = ({ rows, loading, showHint = true }) => {
 
   return (
     <section style={CARD} className="p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <div className="text-[14px] text-white/60">{t("account.pnlTitle")}</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-[32px] font-semibold leading-none tabular-nums" style={{ color: loading ? "rgba(255,255,255,0.4)" : color }}>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="whitespace-nowrap text-[26px] font-semibold leading-none tabular-nums sm:text-[32px]" style={{ color: loading ? "rgba(255,255,255,0.4)" : color }}>
               {loading ? "—" : money(change)}
             </span>
-            <span className="text-[13px] text-white/40">{t(`account.range_${range}`)}</span>
+            <span className="whitespace-nowrap text-[13px] text-white/40">{t(`account.range_${range}`)}</span>
           </div>
         </div>
-        <div className="flex rounded-lg bg-white/[0.05] p-0.5">
+        <div className="flex self-start rounded-lg bg-white/[0.05] p-0.5">
           {RANGES.map((r) => (
             <button
               key={r.key}
@@ -149,7 +150,7 @@ const ProfilePnlChart = ({ rows, loading, showHint = true }) => {
               />
               <YAxis
                 width={44}
-                tickFormatter={(v) => `${v < 0 ? "-" : ""}$${Math.abs(Math.round(v))}`}
+                tickFormatter={(v) => `${v < 0 ? "-" : ""}${Math.abs(Math.round(v))}`}
                 tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}

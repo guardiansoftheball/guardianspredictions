@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { API_URL } from "../../config";
 import { transformMarkets } from "../../hooks/useMarkets";
 import { getFlag } from "../../helpers/countryFlags";
+import { formatMoney } from "../../helpers/currency";
 
 const Logo = ({ src }) => (
   <span className="flex h-5 w-7 shrink-0 items-center justify-center">
@@ -15,7 +16,7 @@ const OutcomeRow = ({ logo, label, pct }) => (
   <div className="flex items-center gap-2.5">
     <Logo src={logo} />
     <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-white">{label}</span>
-    <span className="text-[14px] font-semibold tabular-nums text-white/80">{pct}¢</span>
+    <span className="text-[14px] font-semibold tabular-nums text-white/80">{pct}%</span>
   </div>
 );
 
@@ -48,7 +49,7 @@ const RelatedRow = ({ card, locale, t }) => {
       className="block border-t border-white/[0.06] py-5 no-underline transition-opacity hover:opacity-80"
     >
       <div className="mb-2.5 text-[12px] text-white/40">
-        {[date, `${t("marketDetails.volShort")} $${Math.round(card.volume ?? 0).toLocaleString("en-US")}`].filter(Boolean).join(" · ")}
+        {[date, `${t("marketDetails.volShort")} ${formatMoney(card.volume)}`].filter(Boolean).join(" · ")}
       </div>
       {card.type !== "match" && (
         <div className={`line-clamp-2 text-[14px] font-semibold leading-snug text-white ${rows ? "mb-2.5" : ""}`}>
@@ -56,7 +57,7 @@ const RelatedRow = ({ card, locale, t }) => {
             <div className="flex items-start gap-2.5">
               <Logo src={card.logo} />
               <span className="min-w-0 flex-1">{card.question}</span>
-              <span className="tabular-nums text-white/80">{card.pct}¢</span>
+              <span className="tabular-nums text-white/80">{card.pct}%</span>
             </div>
           )}
         </div>
