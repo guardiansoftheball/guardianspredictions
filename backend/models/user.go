@@ -13,6 +13,8 @@ type User struct {
 	PublicUser
 	PrivateUser
 	MustChangePassword bool `json:"mustChangePassword" gorm:"default:true"`
+	// EstableID links the account to a Guardians ID (Estable) identity; nil for local-only users.
+	EstableID *string `json:"-" gorm:"uniqueIndex"`
 	ModeratorGovernance
 }
 

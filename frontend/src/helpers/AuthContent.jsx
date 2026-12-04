@@ -177,6 +177,28 @@ const AuthProvider = ({ children }) => {
     };
 
 
+    // Exchanges a Guardians ID (Estable) access token for a predict session.
+    const loginWithGuardians = async (accessToken) => {
+        const authData = await apiRequest('/v0/login/guardians', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accessToken }),
+            fallbackMessage: 'Login failed. Please try again.',
+            reasonMessages: loginReasonMessages,
+        });
+
+        authStorage.saveLogin(authData);
+        setAuthState({
+            isLoggedIn: true,
+            token: authData.token,
+            username: authData.username,
+            usertype: authData.usertype,
+            moderatorStatus: authData.moderatorStatus,
+            changePasswordNeeded: false,
+        });
+        return { success: true, mustChangePassword: false };
+    };
+
     const logout = () => {
         authStorage.clear();
         setAuthState({
@@ -190,7 +212,7 @@ const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ ...authState, login, logout }}>
+        <AuthContext.Provider value={{ ...authState, login, loginWithGuardians, logout }}>
             {children}
         </AuthContext.Provider>
     );

@@ -183,7 +183,6 @@
     "createAccount": "Create account",
     "more": "More",
     "credits": "credits",
-    "language": "Language",
     "helpFaq": "Help / FAQ",
     "watchlist": "Following",
     "home": "Home",
@@ -391,7 +390,9 @@
       "forgotPassword": "Forgot my password",
       "comingSoon": "{{provider}} (coming soon)",
       "loginError": "An error occurred during login. Please try again.",
-      "loginButton": "Login"
+      "loginButton": "Login",
+      "twoFaPrompt": "Enter the 6-digit code from your authenticator app",
+      "twoFaPlaceholder": "2FA code"
     },
     "register": {
       "emailPlaceholder": "E-mail",
@@ -401,14 +402,37 @@
       "or": "or",
       "comingSoon": "{{provider}} (coming soon)",
       "alreadyHaveAccount": "I already have an account",
-      "close": "Close"
+      "close": "Close",
+      "firstNamePlaceholder": "First name",
+      "lastNamePlaceholder": "Last name",
+      "invalidEmail": "Enter a valid email.",
+      "invalidName": "First and last name: 3–20 letters.",
+      "passwordRules": "Min 8 characters, with uppercase, lowercase, a number and a symbol.",
+      "passwordMismatch": "Passwords don't match.",
+      "mustAccept": "You must accept the terms and privacy policy.",
+      "acceptPrefix": "I accept the",
+      "terms": "Terms",
+      "and": "and the",
+      "privacy": "Privacy Policy",
+      "codeSent": "We sent a 5-digit code to {{email}}",
+      "codePlaceholder": "5-digit code",
+      "confirmBtn": "Confirm",
+      "resendCode": "Resend code",
+      "resendWait": "You can resend in {{seconds}}s.",
+      "codeResent": "Code sent again.",
+      "success": "Account created! You can log in now.",
+      "goToLogin": "Log in"
     },
     "forgotPassword": {
       "instructions": "Enter your e-mail and we will send you instructions to recover your password.",
       "emailPlaceholder": "E-mail",
       "send": "Send",
       "backToLogin": "Back to sign in",
-      "close": "Close"
+      "close": "Close",
+      "newPasswordTitle": "Choose a new password",
+      "newPasswordPlaceholder": "New password",
+      "save": "Save",
+      "success": "Password updated! You can log in now."
     },
     "changePassword": {
       "title": "Change Password",
@@ -427,6 +451,22 @@
         "INVALID_TOKEN": "Your session has expired. Please log in again.",
         "INVALID_REQUEST": "Invalid password change request."
       }
+    },
+    "errors": {
+      "ERR_INVALID_CREDENTIALS": "Invalid email or password.",
+      "ERR_INVALID_RECAPTCHA": "Too many attempts. Try again later.",
+      "RECAPTCHA_REQUIRED": "Too many attempts. Try again later or log in from the Guardians app.",
+      "ERR_USER_TEMPORARILY_LOCKED": "Account temporarily locked. Try again later.",
+      "ERR_USER_TEMPORARY_BLOCKED": "Account temporarily blocked. Try again later.",
+      "ERR_USER_LOCKED": "Account locked. Contact support.",
+      "ERR_INVALID_ROLE": "This account cannot log in here.",
+      "ERR_EMAIL_NOT_CONFIRMED": "Confirm your email before logging in.",
+      "ERR_USER_CREATION_FAILED": "Could not create the account.",
+      "TOO_MANY_REQUEST": "Too many requests. Wait a moment.",
+      "NETWORK_ERROR": "Could not reach Guardians ID.",
+      "VALIDATION_ERROR": "Check the data you entered.",
+      "TWO_FA_EXPIRED": "The code expired. Log in again.",
+      "UNKNOWN_ERROR": "Something went wrong. Try again."
     }
   },
   "createMarket": {

@@ -396,6 +396,8 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 
 	router.HandleFunc("/v0/home", handlers.HomeHandler).Methods("GET")
 	router.Handle("/v0/login", loginSecurityMiddleware(authsvc.LoginHandler(usersRepo, requestSecurityService, securityConfig.JWTSigningKey))).Methods("POST")
+	guardiansLoginConfig := authsvc.GuardiansLoginConfigFromEnv(configService.Economics().User.InitialAccountBalance)
+	router.Handle("/v0/login/guardians", loginSecurityMiddleware(authsvc.GuardiansLoginHandler(db, guardiansLoginConfig, securityConfig.JWTSigningKey))).Methods("POST")
 
 	// application setup information
 	router.Handle("/v0/setup", securityMiddleware(http.HandlerFunc(setuphandlers.GetSetupHandler(container.GetConfigService())))).Methods("GET")

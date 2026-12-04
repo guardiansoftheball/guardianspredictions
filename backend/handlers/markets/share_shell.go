@@ -27,6 +27,7 @@ type shareShellData struct {
 	SiteName     string
 	PublicStatus string
 	MarketID     int64
+	AssetTags    template.HTML
 }
 
 var marketShareShellTemplate = template.Must(template.New("market-share-shell").Parse(`<!doctype html>
@@ -57,8 +58,7 @@ var marketShareShellTemplate = template.Must(template.New("market-share-shell").
   <meta name="socialpredict:market_id" content="{{ .MarketID }}" />
   <meta name="socialpredict:public_status" content="{{ .PublicStatus }}" />
   <script src="/env-config.js"></script>
-  <script type="module" crossorigin src="/assets/index.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index.css" />
+  {{ .AssetTags }}
 </head>
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
@@ -104,6 +104,7 @@ func MarketShareShellHandler(svc shareMetadataService, config dmarkets.ShareMeta
 			SiteName:     metadata.SiteName,
 			PublicStatus: metadata.PublicStatus,
 			MarketID:     metadata.MarketID,
+			AssetTags:    shareShellAssetTags(),
 		})
 	}
 }

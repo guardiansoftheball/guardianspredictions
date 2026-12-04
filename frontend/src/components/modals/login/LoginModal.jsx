@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { useHistory } from "react-router-dom";
 import { Button } from "../../ui/Button";
 import { Input }  from "../../ui/Input";
+import { useAuth } from "../../../helpers/AuthContent";
+import { estableAuth, estableErrorKey } from "../../../api/estableAuth";
 
 const imgLogo            = "/guardiansPredictionLogo.svg";
 const imgIconClose       = "/icons/icon-close.svg";
@@ -25,6 +27,9 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRe
   const [password, setPassword] = useState("");
   const [error, setError]       = useState("");
   const [loading, setLoading]   = useState(false);
+  const [twoFa, setTwoFa]       = useState(null); // { sessionToken, expiresAt }
+  const [code, setCode]         = useState("");
+  const { loginWithGuardians }  = useAuth();
   const history = useHistory();
 
   const currentPath = () => history.location.pathname + history.location.search;
@@ -36,19 +41,39 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRe
     return isInternal ? target : "/new-markets";
   };
 
+  const finish = (result) => {
+    if (!result?.success) return;
+    setTwoFa(null); setCode(""); setPassword("");
+    onClose();
+    const destination = getPostLoginDestination(result.mustChangePassword);
+    if (destination !== currentPath()) history.push(destination);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
+    const id = username.trim();
     try {
-      const result = await onLogin(username.trim(), password);
-      if (result?.success) {
-        onClose();
-        const destination = getPostLoginDestination(result.mustChangePassword);
-        if (destination !== currentPath()) history.push(destination);
+      if (twoFa) {
+        if (Date.now() > twoFa.expiresAt) {
+          setTwoFa(null); setCode("");
+          setError(t('auth.errors.TWO_FA_EXPIRED'));
+          return;
+        }
+        const { accessToken } = await estableAuth.login2fa(id, twoFa.sessionToken, code.trim());
+        finish(await loginWithGuardians(accessToken));
+      } else if (id.includes("@")) {
+        // Email -> Guardians ID (Estable) account.
+        const res = await estableAuth.login(id, password);
+        if (res.twoFa) { setTwoFa(res.twoFa); return; }
+        finish(await loginWithGuardians(res.accessToken));
+      } else {
+        // Plain username -> legacy local account (admin / test users).
+        finish(await onLogin(id, password));
       }
     } catch (err) {
-      setError(err.message || t('auth.login.loginError'));
+      setError(err.code ? t(estableErrorKey(err)) : (err.message || t('auth.login.loginError')));
     } finally {
       setLoading(false);
     }
@@ -77,22 +102,37 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRe
 
         {/* Form – wrapping fields + button so Enter submits */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <div className="flex flex-col gap-3">
-            <Input
-              type="text"
-              placeholder={t('auth.login.emailPlaceholder')}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-            />
-            <Input
-              type="password"
-              placeholder={t('auth.login.passwordPlaceholder')}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-          </div>
+          {twoFa ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-center text-white/90 text-sm">{t('auth.login.twoFaPrompt')}</p>
+              <Input
+                type="text"
+                inputMode="numeric"
+                placeholder={t('auth.login.twoFaPlaceholder')}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/D/g, "").slice(0, 6))}
+                autoComplete="one-time-code"
+                autoFocus
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <Input
+                type="text"
+                placeholder={t('auth.login.emailPlaceholder')}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+              />
+              <Input
+                type="password"
+                placeholder={t('auth.login.passwordPlaceholder')}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+          )}
 
           {/* Error */}
           {error && <p className="text-center text-sm text-red-300">{error}</p>}

@@ -24,6 +24,7 @@ func (s shareMetadataServiceStub) GetShareMetadata(context.Context, int64, dmark
 }
 
 func TestMarketShareShellHandlerEmitsOpenGraphHTML(t *testing.T) {
+	useFallbackShareShellAssets(t)
 	req := httptest.NewRequest(http.MethodGet, "/markets/42", nil)
 	req = mux.SetURLVars(req, map[string]string{"id": "42"})
 	rec := httptest.NewRecorder()
@@ -63,6 +64,7 @@ func TestMarketShareShellHandlerEmitsOpenGraphHTML(t *testing.T) {
 }
 
 func TestMarketShareShellHandlerOmitsImageMetadataWhenDisabled(t *testing.T) {
+	useFallbackShareShellAssets(t)
 	req := httptest.NewRequest(http.MethodGet, "/markets/42", nil)
 	req = mux.SetURLVars(req, map[string]string{"id": "42"})
 	rec := httptest.NewRecorder()
@@ -93,6 +95,7 @@ func TestMarketShareShellHandlerOmitsImageMetadataWhenDisabled(t *testing.T) {
 }
 
 func TestMarketShareShellHandlerRejectsNonPublicMarket(t *testing.T) {
+	useFallbackShareShellAssets(t)
 	req := httptest.NewRequest(http.MethodGet, "/markets/7", nil)
 	req = mux.SetURLVars(req, map[string]string{"id": "7"})
 	rec := httptest.NewRecorder()
@@ -103,6 +106,7 @@ func TestMarketShareShellHandlerRejectsNonPublicMarket(t *testing.T) {
 }
 
 func TestMarketShareShellHandlerRejectsBadID(t *testing.T) {
+	useFallbackShareShellAssets(t)
 	req := httptest.NewRequest(http.MethodGet, "/markets/nope", nil)
 	req = mux.SetURLVars(req, map[string]string{"id": "nope"})
 	rec := httptest.NewRecorder()
@@ -110,4 +114,14 @@ func TestMarketShareShellHandlerRejectsBadID(t *testing.T) {
 	MarketShareShellHandler(shareMetadataServiceStub{err: errors.New("should not be called")}, dmarkets.ShareMetadataConfig{}).ServeHTTP(rec, req)
 
 	assertFailureEnvelope(t, rec, http.StatusBadRequest, handlers.ReasonInvalidRequest)
+}
+
+// useFallbackShareShellAssets keeps tests off the network by pointing the asset
+// lookup at an unreachable frontend, so the static fallback tags are used.
+func useFallbackShareShellAssets(t *testing.T) {
+	t.Helper()
+	t.Setenv("SHARE_SHELL_FRONTEND_URL", "http://127.0.0.1:1")
+	shareShellAssetsMu.Lock()
+	shareShellAssetsCached = ""
+	shareShellAssetsMu.Unlock()
 }

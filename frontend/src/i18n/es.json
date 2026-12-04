@@ -183,7 +183,6 @@
     "createAccount": "Crear cuenta",
     "more": "Mas",
     "credits": "creditos",
-    "language": "Idioma",
     "helpFaq": "Ayuda / FAQ",
     "watchlist": "Siguiendo",
     "home": "Inicio",
@@ -391,7 +390,9 @@
       "forgotPassword": "Olvide mi contraseña",
       "comingSoon": "{{provider}} (proximamente)",
       "loginError": "Ocurrio un error al iniciar sesion. Por favor, intenta de nuevo.",
-      "loginButton": "Iniciar sesion"
+      "loginButton": "Iniciar sesion",
+      "twoFaPrompt": "Ingresá el código de 6 dígitos de tu app autenticadora",
+      "twoFaPlaceholder": "Código 2FA"
     },
     "register": {
       "emailPlaceholder": "E-mail",
@@ -401,14 +402,37 @@
       "or": "o",
       "comingSoon": "{{provider}} (proximamente)",
       "alreadyHaveAccount": "Ya tengo una cuenta",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "firstNamePlaceholder": "Nombre",
+      "lastNamePlaceholder": "Apellido",
+      "invalidEmail": "Ingresá un email válido.",
+      "invalidName": "Nombre y apellido: 3 a 20 letras.",
+      "passwordRules": "Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "mustAccept": "Tenés que aceptar los términos y la política de privacidad.",
+      "acceptPrefix": "Acepto los",
+      "terms": "Términos",
+      "and": "y la",
+      "privacy": "Política de Privacidad",
+      "codeSent": "Te enviamos un código de 5 dígitos a {{email}}",
+      "codePlaceholder": "Código de 5 dígitos",
+      "confirmBtn": "Confirmar",
+      "resendCode": "Reenviar código",
+      "resendWait": "Podés reenviar en {{seconds}}s.",
+      "codeResent": "Código reenviado.",
+      "success": "¡Cuenta creada! Ya podés ingresar.",
+      "goToLogin": "Ingresar"
     },
     "forgotPassword": {
       "instructions": "Ingresa tu e-mail y te enviaremos instrucciones para recuperar tu contraseña.",
       "emailPlaceholder": "E-mail",
       "send": "Enviar",
       "backToLogin": "Volver a iniciar sesion",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "newPasswordTitle": "Elegí una nueva contraseña",
+      "newPasswordPlaceholder": "Nueva contraseña",
+      "save": "Guardar",
+      "success": "¡Contraseña actualizada! Ya podés ingresar."
     },
     "changePassword": {
       "title": "Cambiar contraseña",
@@ -427,6 +451,22 @@
         "INVALID_TOKEN": "Tu sesión expiró. Volvé a iniciar sesión.",
         "INVALID_REQUEST": "Solicitud de cambio de contraseña inválida."
       }
+    },
+    "errors": {
+      "ERR_INVALID_CREDENTIALS": "Email o contraseña inválidos.",
+      "ERR_INVALID_RECAPTCHA": "Demasiados intentos. Probá más tarde.",
+      "RECAPTCHA_REQUIRED": "Demasiados intentos. Probá más tarde o ingresá desde la app de Guardians.",
+      "ERR_USER_TEMPORARILY_LOCKED": "Cuenta bloqueada temporalmente. Probá más tarde.",
+      "ERR_USER_TEMPORARY_BLOCKED": "Cuenta bloqueada temporalmente. Probá más tarde.",
+      "ERR_USER_LOCKED": "Cuenta bloqueada. Contactá a soporte.",
+      "ERR_INVALID_ROLE": "Esta cuenta no puede ingresar acá.",
+      "ERR_EMAIL_NOT_CONFIRMED": "Confirmá tu email antes de ingresar.",
+      "ERR_USER_CREATION_FAILED": "No se pudo crear la cuenta.",
+      "TOO_MANY_REQUEST": "Demasiadas solicitudes. Esperá un momento.",
+      "NETWORK_ERROR": "No se pudo conectar con Guardians ID.",
+      "VALIDATION_ERROR": "Revisá los datos ingresados.",
+      "TWO_FA_EXPIRED": "El código expiró. Ingresá de nuevo.",
+      "UNKNOWN_ERROR": "Algo salió mal. Probá de nuevo."
     }
   },
   "createMarket": {
