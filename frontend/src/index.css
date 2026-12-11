@@ -81,3 +81,11 @@ code {
     .sp-tight { letter-spacing: 0; }
   }
 }
+
+/* Hide the browser's native (blue) clear button on search inputs; components
+   render their own clear control where needed. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}

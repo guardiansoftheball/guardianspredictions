@@ -16,6 +16,7 @@ const ICONS = {
   matches: <><circle cx="12" cy="12" r="9" /><path d="m12 7 3.5 2.5-1.3 4h-4.4l-1.3-4Z" /></>,
   resolved: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>,
   following: <><path d="M6 4h12v17l-6-4-6 4Z" /></>,
+  clear: <><path d="M18 6 6 18M6 6l12 12" /></>,
 };
 
 const MobileSearchSheet = ({ open, onClose, leagues = [], t }) => {
@@ -63,8 +64,18 @@ const MobileSearchSheet = ({ open, onClose, leagues = [], t }) => {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("nav.searchPlaceholder")}
           enterKeyHint="search"
-          className="h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.04] pl-11 pr-4 text-[15px] text-white placeholder:text-white/35 outline-none focus:border-white/20"
+          className="h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.04] pl-11 pr-11 text-[15px] text-white placeholder:text-white/35 outline-none focus:border-white/20"
         />
+        {query && (
+          <button
+            type="button"
+            onClick={() => { setQuery(""); inputRef.current?.focus(); }}
+            aria-label={t("nav.clearSearch", "Clear search")}
+            className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-white/45 active:bg-white/[0.08] active:text-white/80"
+          >
+            <Icon d={ICONS.clear} size={16} />
+          </button>
+        )}
       </form>
 
       {/* Quick links */}

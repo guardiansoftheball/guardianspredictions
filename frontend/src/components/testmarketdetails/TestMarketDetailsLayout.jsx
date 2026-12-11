@@ -55,6 +55,22 @@ import AmountInput from "./AmountInput";
 import { formatMoney, formatMoneyCompact } from "../../helpers/currency";
 
 // ─── design tokens ────────────────────────────────────────────────────────────
+
+// Lays out chart end labels (sorted by y) so none overlap and all stay inside
+// the chart: push down where they collide, then push back up from the bottom
+// edge, so labels near 0% stack upwards instead of collapsing onto each other.
+const spreadChartLabels = (sorted, labelH, chartH) => {
+  sorted.forEach((s) => { s.y -= labelH / 2; });
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i].y - sorted[i - 1].y < labelH) sorted[i].y = sorted[i - 1].y + labelH;
+  }
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const max = i === sorted.length - 1 ? chartH - labelH : sorted[i + 1].y - labelH;
+    if (sorted[i].y > max) sorted[i].y = max;
+  }
+  sorted.forEach((s) => { s.y = Math.max(0, s.y); });
+};
+
 const FONT_BODY = FONT;
 const YES_GREEN = COLOR.yes;
 const YES_TEXT = COLOR.yesText;
@@ -747,12 +763,7 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
     theme: getOptionTheme(i, answers.length),
   }));
   const sortedEnd = [...endItems].sort((a, b) => a.y - b.y);
-  for (let i = 1; i < sortedEnd.length; i++) {
-    if (sortedEnd[i].y - sortedEnd[i - 1].y < labelH) {
-      sortedEnd[i].y = sortedEnd[i - 1].y + labelH;
-    }
-  }
-  sortedEnd.forEach(s => { s.y = Math.max(0, Math.min(CHART_H - labelH, s.y - labelH / 2)); });
+  spreadChartLabels(sortedEnd, labelH, CHART_H);
 
   return (
     <div style={{ userSelect: "none", WebkitUserSelect: "none" }}>
@@ -962,10 +973,7 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
             }));
             const sorted = [...items].sort((a, b) => a.y - b.y);
             const lblH = 56;
-            for (let i = 1; i < sorted.length; i++) {
-              if (sorted[i].y - sorted[i - 1].y < lblH) sorted[i].y = sorted[i - 1].y + lblH;
-            }
-            sorted.forEach(s => { s.y = Math.max(0, Math.min(CHART_H - lblH, s.y - lblH / 2)); });
+            spreadChartLabels(sorted, lblH, CHART_H);
 
             // Left position
             const leftPos = hover

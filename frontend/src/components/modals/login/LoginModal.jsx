@@ -15,10 +15,10 @@ const imgIconBinance     = "/icons/icon-binance.svg";
 const imgIconGuardiansID = "/icons/icon-guardiansid.svg";
 
 const SSO_PROVIDERS = [
+  { icon: imgIconGuardiansID, alt: "Guardians ID" },
   { icon: imgIconBinance,     alt: "Binance"      },
   { icon: imgIconFacebook,    alt: "Facebook"     },
   { icon: imgIconGoogle,      alt: "Google"       },
-  { icon: imgIconGuardiansID, alt: "Guardians ID" },
 ];
 
 const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRegister, onForgotPassword }) => {
