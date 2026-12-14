@@ -129,7 +129,43 @@
     "noCommentsHint": "Be the first to share your take.",
     "like": "Like",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "commentRulesLink": "Community rules",
+    "commentOptions": "Comment options",
+    "report": "Report",
+    "delete": "Delete",
+    "deleteConfirm": "This can't be undone.",
+    "cancel": "Cancel",
+    "reportTitle": "Why are you reporting it?",
+    "reportSend": "Send report",
+    "reportThanks": "Thanks, we'll review it.",
+    "loadMoreComments": "Show more comments",
+    "reportReasons": {
+      "spam": "Spam or advertising",
+      "harassment": "Insults or harassment",
+      "hate": "Hate or discrimination",
+      "manipulation": "False info or manipulation",
+      "scam": "Scam",
+      "personal": "Personal data",
+      "other": "Other"
+    },
+    "commentErrors": {
+      "EMPTY": "Write something before posting.",
+      "TOO_LONG": "Comments can be up to 500 characters.",
+      "LINKS_NOT_ALLOWED": "Links aren't allowed in comments.",
+      "BLOCKED_WORDS": "Your comment contains words that aren't allowed.",
+      "DUPLICATE": "You already posted this same comment.",
+      "RATE_LIMITED": "You're commenting too fast. Wait a moment.",
+      "MUTED": "Commenting is suspended for your account for now.",
+      "OWN_COMMENT": "You can't report your own comment.",
+      "ALREADY_REPORTED": "You already reported this comment.",
+      "GENERIC": "Something went wrong. Try again."
+    },
+    "emojiPicker": "Add emoji",
+    "emojiSearch": "Search emoji",
+    "emojiNoResults": "No results",
+    "emojiLoading": "Loading…",
+    "deleteTitle": "Delete comment"
   },
   "footer": {
     "faq": "FAQ",
@@ -175,7 +211,6 @@
     "balance": "Balance",
     "language": "Language",
     "deposit": "Deposit",
-    "depositSoon": "Deposits are coming soon",
     "searchEmpty": "No markets found",
     "searchSeeAll": "See all results for \"{{query}}\"",
     "signOut": "Sign out",
@@ -189,7 +224,8 @@
     "search": "Search",
     "searchPlaceholder": "Search markets...",
     "browse": "Browse",
-    "leagues": "Leagues"
+    "leagues": "Leagues",
+    "moderateComments": "Moderate comments"
   },
   "error": {
     "title": "Oops! Something went wrong.",
@@ -874,5 +910,96 @@
     "imageFailed": "Failed to generate image",
     "tradersCount_one": "{{count}} trader",
     "tradersCount_other": "{{count}} traders"
+  },
+  "communityRules": {
+    "rules": [
+      "No spam or advertising.",
+      "No insults, harassment or discrimination.",
+      "No personal data about others.",
+      "No false information to move a market.",
+      "No illegal content."
+    ]
+  },
+  "deposit": {
+    "title": "Deposit",
+    "close": "Close",
+    "from": "From",
+    "sourceName": "Wallet",
+    "sourceHint": "Your wallet",
+    "soonBadge": "Coming soon",
+    "amount": "Amount",
+    "currentBalance": "Current balance",
+    "afterDeposit": "After deposit",
+    "confirmSoon": "Deposits coming soon",
+    "note": "Soon you'll be able to add GOBx from your wallet."
+  },
+  "moderation": {
+    "eyebrow": "Moderation",
+    "title": "Reported comments",
+    "subtitle": "Review the comments the community reported and decide what to do with each one.",
+    "filters": {
+      "all": "All",
+      "reported": "Reported",
+      "hidden": "Hidden",
+      "muted": "Muted"
+    },
+    "refresh": "Refresh",
+    "loadError": "Could not load the moderation queue.",
+    "muted": "Muted",
+    "statusHidden": "Hidden",
+    "statusVisible": "Visible",
+    "reportCount_one": "{{count}} report",
+    "reportCount_other": "{{count}} reports",
+    "keep": "Keep",
+    "hide": "Hide",
+    "delete": "Delete",
+    "deleteConfirm": "It will stop being visible to everyone.",
+    "muteLabel": "Mute",
+    "unmute": "Unmute",
+    "daysShort_one": "{{count}}d",
+    "daysShort_other": "{{count}}d",
+    "muteDays_one": "Mute for {{count}} day",
+    "muteDays_other": "Mute for {{count}} days",
+    "mutedFor_one": "@{{username}} muted for {{count}} day",
+    "mutedFor_other": "@{{username}} muted for {{count}} days",
+    "unmuted": "@{{username}} can comment again",
+    "actionError": "Could not complete the action.",
+    "done": {
+      "restore": "Comment kept",
+      "hide": "Comment hidden",
+      "delete": "Comment deleted"
+    },
+    "empty": {
+      "all": {
+        "title": "All clear",
+        "body": "No comments need review."
+      },
+      "reported": {
+        "title": "No pending reports",
+        "body": "No visible comment has reports."
+      },
+      "hidden": {
+        "title": "No hidden comments",
+        "body": "Comments you hide, or that get 3 reports, show up here."
+      },
+      "muted": {
+        "title": "No one is muted",
+        "body": "Users you mute show up here."
+      }
+    },
+    "perma": "Permanent",
+    "permaLabel": "Mute permanently",
+    "permanent": "Permanent",
+    "permaConfirm": "@{{username}} won't be able to comment anymore. You can lift it later from Muted.",
+    "mutedPerma": "@{{username}} muted permanently",
+    "until": "Until {{date}}",
+    "mutedBy": "Muted by @{{username}} · {{date}}",
+    "deleteTitle": "Delete comment",
+    "permaTitle": "Mute permanently",
+    "permaAction": "Mute"
+  },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   }
 }

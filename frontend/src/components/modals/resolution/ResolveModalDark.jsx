@@ -87,31 +87,9 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
     const isYes = winnerMode ? Boolean(target) : selected === 'YES';
     const isNo  = !winnerMode && selected === 'NO';
 
-    // Same option colors as the chart.
-    const themeFor = (marketIdValue) => {
-        const idx = (answers || []).findIndex(a => String(a.marketId) === String(marketIdValue));
-        return idx >= 0 ? getOptionTheme(idx, answers.length) : null;
-    };
-    const winnerTheme = winnerMode && target ? themeFor(target.marketId) : null;
-    const winnerTextColor = winnerTheme && answers.findIndex(a => String(a.marketId) === String(target.marketId)) === 0
-        ? '#04140a'
-        : '#fff';
-
-    const btnGradient = winnerTheme
-        ? winnerTheme.gradient
-        : isYes
-            ? 'linear-gradient(180deg,#26d365,#16a34a)'
-            : isNo
-                ? 'linear-gradient(180deg,#fb5b6b,#e11d48)'
-                : 'rgba(255,255,255,0.08)';
-    const btnShadow = winnerTheme
-        ? winnerTheme.shadow
-        : isYes
-            ? '0 8px 22px rgba(34,197,94,0.30)'
-            : isNo
-                ? '0 8px 22px rgba(244,63,94,0.26)'
-                : 'none';
-    const btnTextColor = winnerTheme ? winnerTextColor : isYes ? '#04140a' : isNo ? '#fff' : MUTED2;
+    const btnGradient = '#fff';
+    const btnShadow = 'none';
+    const btnTextColor = '#0e121d';
 
     return (
         <>
@@ -121,9 +99,9 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                 style={{
                     padding: '9px 18px',
                     borderRadius: '10px',
-                    border: '1px solid rgba(255,193,7,0.35)',
-                    background: 'rgba(255,193,7,0.08)',
-                    color: '#ffc107',
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    background: 'rgba(255,255,255,0.05)',
+                    color: TEXT,
                     font: `700 13px ${FONT_HEAD}`,
                     cursor: 'pointer',
                     transition: 'all .15s',
@@ -192,7 +170,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                     <div style={{
                                         font: `500 12px ${FONT}`, color: MUTED, marginBottom: '10px',
                                         padding: '8px 10px', borderRadius: '8px',
-                                        background: 'rgba(255,193,7,0.06)', border: '1px solid rgba(255,193,7,0.22)',
+                                        background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.10)',
                                     }}>
                                         An option was already resolved on its own, so the group can&apos;t be resolved in one step. Resolve the remaining options one by one.
                                     </div>
@@ -212,9 +190,9 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                                 style={{
                                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
                                                     padding: '10px 12px', borderRadius: '10px', textAlign: 'left',
-                                                    border: `1px solid ${active ? theme.activeBorder : 'rgba(255,255,255,0.08)'}`,
-                                                    background: active ? theme.bg : 'rgba(255,255,255,0.03)',
-                                                    color: a.isResolved ? MUTED2 : active ? theme.text : TEXT,
+                                                    border: `1px solid ${active ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.08)'}`,
+                                                    background: active ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+                                                    color: a.isResolved ? MUTED2 : TEXT,
                                                     font: `700 13px ${FONT}`,
                                                     cursor: a.isResolved ? 'not-allowed' : 'pointer',
                                                     transition: 'all .15s',
@@ -256,17 +234,16 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                     onClick={() => setSelected('YES')}
                                     style={{
                                         flex: 1, padding: '14px 8px', borderRadius: '14px',
-                                        border: isYes ? `1px solid ${YES_COLOR}` : '1px solid rgba(34,197,94,0.22)',
-                                        background: isYes ? 'linear-gradient(180deg,#26d365,#16a34a)' : 'rgba(34,197,94,0.07)',
-                                        boxShadow: isYes ? '0 6px 18px rgba(34,197,94,0.28)' : 'none',
+                                        border: isYes ? `1px solid ${YES_COLOR}` : '1px solid rgba(255,255,255,0.10)',
+                                        background: isYes ? 'rgba(186,214,89,0.12)' : 'rgba(255,255,255,0.03)',
                                         cursor: 'pointer', transition: 'all .15s',
                                         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px',
                                     }}
                                 >
-                                    <span style={{ font: `800 18px ${FONT_HEAD}`, color: isYes ? '#04140a' : YES_TEXT }}>
+                                    <span style={{ font: `800 18px ${FONT_HEAD}`, color: isYes ? YES_TEXT : TEXT }}>
                                         {yesLabel}
                                     </span>
-                                    <span style={{ font: `600 11px ${FONT}`, color: isYes ? '#04140a' : YES_TEXT, opacity: 0.8 }}>
+                                    <span style={{ font: `600 11px ${FONT}`, color: MUTED2 }}>
                                         Resolves YES
                                     </span>
                                 </button>
@@ -275,17 +252,16 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                     onClick={() => setSelected('NO')}
                                     style={{
                                         flex: 1, padding: '14px 8px', borderRadius: '14px',
-                                        border: isNo ? `1px solid ${NO_COLOR}` : '1px solid rgba(244,63,94,0.18)',
-                                        background: isNo ? 'linear-gradient(180deg,#fb5b6b,#e11d48)' : 'rgba(244,63,94,0.07)',
-                                        boxShadow: isNo ? '0 6px 18px rgba(244,63,94,0.26)' : 'none',
+                                        border: isNo ? `1px solid ${NO_COLOR}` : '1px solid rgba(255,255,255,0.10)',
+                                        background: isNo ? 'rgba(251,91,107,0.12)' : 'rgba(255,255,255,0.03)',
                                         cursor: 'pointer', transition: 'all .15s',
                                         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px',
                                     }}
                                 >
-                                    <span style={{ font: `800 18px ${FONT_HEAD}`, color: isNo ? '#fff' : NO_TEXT }}>
+                                    <span style={{ font: `800 18px ${FONT_HEAD}`, color: isNo ? NO_TEXT : TEXT }}>
                                         {noLabel}
                                     </span>
-                                    <span style={{ font: `600 11px ${FONT}`, color: isNo ? '#fff' : NO_TEXT, opacity: 0.8 }}>
+                                    <span style={{ font: `600 11px ${FONT}`, color: MUTED2 }}>
                                         Resolves NO
                                     </span>
                                 </button>

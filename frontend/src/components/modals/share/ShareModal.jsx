@@ -533,7 +533,7 @@ export default function ShareModal({
             <div className="share-branding" style={{
               width: "220px",
               flexShrink: 0,
-              background: "linear-gradient(160deg, #1a2744 0%, #0f1c33 40%, #192847 100%)",
+              background: "#111827",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -546,7 +546,7 @@ export default function ShareModal({
               <div className="share-branding-glow" style={{
                 position: "absolute",
                 width: "200px", height: "200px",
-                background: "radial-gradient(circle, rgba(30,144,255,0.25) 0%, transparent 70%)",
+                background: "none",
                 top: "50%", left: "50%",
                 transform: "translate(-50%, -50%)",
                 pointerEvents: "none",
@@ -703,10 +703,8 @@ function ShareButton({ children, onClick, variant }) {
         padding: "10px 20px",
         borderRadius: "12px",
         border: isPrimary ? "none" : "1px solid rgba(255,255,255,0.12)",
-        background: isPrimary
-          ? "linear-gradient(135deg, #1e90ff 0%, #e66520 100%)"
-          : "rgba(255,255,255,0.05)",
-        color: isPrimary ? "#fff" : COLOR.muted,
+        background: isPrimary ? "#fff" : "rgba(255,255,255,0.05)",
+        color: isPrimary ? "#0e121d" : COLOR.muted,
         font: `600 13px ${FONT}`,
         cursor: "pointer",
         transition: "all .15s",

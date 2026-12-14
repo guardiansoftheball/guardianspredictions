@@ -15,16 +15,16 @@ const ActivityTabs = ({ marketId, market, refreshTrigger, liveTick, variant, act
 
     const tabsData = variant === 'dark'
         ? [
-            { label: t('activity.comments'), content: <DarkCommentsActivity /> },
-            { label: t('activity.bets'), content: <DarkBetsActivity {...props} /> },
-            { label: t('activity.positions'), content: <DarkPositionsActivity {...props} /> },
-            { label: t('activity.leaderboard'), content: <DarkLeaderboardActivity {...props} /> },
+            { key: 'comments', label: t('activity.comments'), content: <DarkCommentsActivity {...props} /> },
+            { key: 'bets', label: t('activity.bets'), content: <DarkBetsActivity {...props} /> },
+            { key: 'positions', label: t('activity.positions'), content: <DarkPositionsActivity {...props} /> },
+            { key: 'leaderboard', label: t('activity.leaderboard'), content: <DarkLeaderboardActivity {...props} /> },
         ]
         : [
-            { label: t('activity.bets'), content: <BetsActivityLayout marketId={marketId} refreshTrigger={refreshTrigger} /> },
-            { label: t('activity.positions'), content: <PositionsActivityLayout marketId={marketId} market={market} refreshTrigger={refreshTrigger} /> },
-            { label: t('activity.leaderboard'), content: <LeaderboardActivity marketId={marketId} market={market} refreshTrigger={refreshTrigger} /> },
-            { label: t('activity.comments'), content: <div>Comments Go here...</div> },
+            { key: 'bets', label: t('activity.bets'), content: <BetsActivityLayout marketId={marketId} refreshTrigger={refreshTrigger} /> },
+            { key: 'positions', label: t('activity.positions'), content: <PositionsActivityLayout marketId={marketId} market={market} refreshTrigger={refreshTrigger} /> },
+            { key: 'leaderboard', label: t('activity.leaderboard'), content: <LeaderboardActivity marketId={marketId} market={market} refreshTrigger={refreshTrigger} /> },
+            { key: 'comments', label: t('activity.comments'), content: <div>Comments Go here...</div> },
         ];
 
     return <SiteTabs tabs={tabsData} variant={variant} activeTab={activeTab} onTabChange={onTabChange} />;

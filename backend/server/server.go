@@ -24,6 +24,8 @@ import (
 	cmsreportinghttp "socialpredict/handlers/cms/reportingvisibility/http"
 	"socialpredict/handlers/cms/socialshare"
 	cmssocialhttp "socialpredict/handlers/cms/socialshare/http"
+	"socialpredict/handlers/comments"
+	commentshttp "socialpredict/handlers/comments/http"
 	marketshandlers "socialpredict/handlers/markets"
 	metricshandlers "socialpredict/handlers/metrics"
 	positionshandlers "socialpredict/handlers/positions"
@@ -443,6 +445,8 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 		return fallback
 	}
 
+	commentsHandler := commentshttp.NewHandler(comments.NewService(db, time.Now), authService)
+
 	// Markets routes - using new Handler instance
 	router.Handle("/markets/{id:[0-9]+}", securityMiddleware(marketshandlers.MarketShareShellHandler(marketsService, shareMetadataConfig(securityConfig.Share), socialShareConfigProvider))).Methods("GET")
 	router.Handle("/v0/markets", securityMiddleware(http.HandlerFunc(marketsHandler.ListMarkets))).Methods("GET")
@@ -492,6 +496,11 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}/leaderboard", securityMiddleware(http.HandlerFunc(marketsHandler.MarketLeaderboard))).Methods("GET")
 	router.Handle("/v0/markets/{id}/related", securityMiddleware(http.HandlerFunc(marketsHandler.RelatedMarkets))).Methods("GET")
 	router.Handle("/v0/markets/{id}/projection", securityMiddleware(http.HandlerFunc(marketsHandler.ProjectProbability))).Methods("GET")
+	router.Handle("/v0/markets/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListMarketComments))).Methods("GET")
+	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateMarketComment))).Methods("POST")
+	router.Handle("/v0/comments/{id}", privateActionMiddleware(http.HandlerFunc(commentsHandler.DeleteComment))).Methods("DELETE")
+	router.Handle("/v0/comments/{id}/like", privateActionMiddleware(http.HandlerFunc(commentsHandler.ToggleCommentLike))).Methods("POST")
+	router.Handle("/v0/comments/{id}/report", privateActionMiddleware(http.HandlerFunc(commentsHandler.ReportComment))).Methods("POST")
 	router.Handle("/v0/market-tags", securityMiddleware(marketshandlers.ListMarketTagsHandler(marketsService))).Methods("GET")
 	router.Handle("/v0/marketprojection/{marketId}/{amount}/{outcome}", securityMiddleware(marketshandlers.ProjectNewProbabilityHandler(marketsService))).Methods("GET")
 	router.Handle("/v0/marketprojection/{marketId}/{amount}/{outcome}/", securityMiddleware(marketshandlers.ProjectNewProbabilityHandler(marketsService))).Methods("GET")
@@ -551,6 +560,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/admin/market-tags", securityMiddleware(adminhandlers.ListAdminMarketTagsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/admin/market-tags", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.CreateAdminMarketTagHandler(marketsService, authService)))).Methods("POST")
 	router.Handle("/v0/admin/market-tags/{slug}", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.UpdateAdminMarketTagHandler(marketsService, authService)))).Methods("PATCH")
+	router.Handle("/v0/admin/comments", securityMiddleware(http.HandlerFunc(commentsHandler.AdminListComments))).Methods("GET")
+	router.Handle("/v0/admin/comments/{id}", securityMiddleware(http.HandlerFunc(commentsHandler.AdminModerateComment))).Methods("PATCH")
+	router.Handle("/v0/admin/users/{username}/comment-mute", securityMiddleware(http.HandlerFunc(commentsHandler.AdminSetCommentMute))).Methods("PUT")
+	router.Handle("/v0/admin/comment-mutes", securityMiddleware(http.HandlerFunc(commentsHandler.AdminListCommentMutes))).Methods("GET")
 
 	router.HandleFunc("/v0/content/home", homepageHandler.PublicGet).Methods("GET")
 	router.Handle("/v0/admin/content/home", securityMiddleware(http.HandlerFunc(homepageHandler.AdminUpdate))).Methods("PUT")

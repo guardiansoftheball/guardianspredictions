@@ -2428,21 +2428,21 @@ function GroupResolutionAlert({ options }) {
     body = t("marketDetails.groupNoWinner");
   }
 
-  const toneClass = {
-    winner: "bg-blue-900/30 border-blue-500/50 text-blue-200",
-    partial: "bg-yellow-900/20 border-yellow-500/40 text-yellow-100",
-    neutral: "bg-gray-800/40 border-gray-500/40 text-gray-200",
+  // Neutral panel for every tone; the icon tells them apart.
+  const iconPath = {
+    winner: "M4 21V4m0 0h11l-1.5 4L15 12H4",
+    partial: "M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+    neutral: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   }[tone];
-  const iconClass = { winner: "text-blue-400", partial: "text-yellow-400", neutral: "text-gray-400" }[tone];
 
   return (
-    <div role="status" className={`mb-4 p-4 border rounded-lg ${toneClass}`}>
+    <div role="status" className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-white/70">
       <div className="flex items-center">
-        <svg className={`h-5 w-5 ${iconClass} mr-2 shrink-0`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="mr-3 h-5 w-5 shrink-0 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} />
         </svg>
         <div>
-          <p className="text-sm font-medium">{title}</p>
+          <p className="text-sm font-semibold text-white">{title}</p>
           <p className="text-sm">{body}</p>
         </div>
       </div>
@@ -2776,7 +2776,7 @@ function MarketLayout({
             {/* Comment */}
             <button
               onClick={() => {
-                setActivityTab(t('activity.comments'));
+                setActivityTab('comments');
                 setTimeout(() => activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
               }}
               aria-label={t('activity.comments')}

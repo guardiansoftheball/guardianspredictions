@@ -1,6 +1,7 @@
 import React from 'react';
 import ModeratorMarketReview from '../../components/layouts/admin/ModeratorMarketReview';
 import UserQueue from '../../components/layouts/admin/UserQueue';
+import CommentModeration from '../../components/layouts/admin/CommentModeration';
 import CmsDashboard from './CmsDashboard';
 import SiteTabs from '../../components/tabs/SiteTabs';
 
@@ -17,6 +18,10 @@ function AdminDashboard({
         {
             label: 'User Governance',
             content: <UserQueue defaultTab={defaultUserTab} />
+        },
+        {
+            label: 'Comments',
+            content: <CommentModeration />
         },
         {
             label: 'CMS',

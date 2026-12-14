@@ -5599,6 +5599,330 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/markets/{id}/comments:
+    get:
+      tags: [Comments]
+      operationId: listMarketComments
+      summary: List market comments
+      description: >-
+        Visible comments of a market. Login is optional; with a bearer token the
+        response marks the caller's likes and reports.
+      parameters:
+        - $ref: '#/components/parameters/CommentMarketIdPath'
+        - in: query
+          name: sort
+          required: false
+          schema:
+            type: string
+            enum: [recent, top]
+        - in: query
+          name: limit
+          required: false
+          description: Defaults to 50, maximum 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Comments returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketCommentListEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+    post:
+      tags: [Comments]
+      operationId: createMarketComment
+      summary: Post a market comment
+      description: >-
+        Posts a comment of at most 500 characters. Links (except for admins) and
+        blocked words are rejected, users may post once every 30 seconds and 20
+        times per hour, and muted users cannot post. Validation failures carry a
+        `details.code` naming the broken rule.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentMarketIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  maxLength: 500
+              required: [body]
+      responses:
+        '201':
+          description: Comment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketCommentEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '429':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/comments/{id}:
+    delete:
+      tags: [Comments]
+      operationId: deleteComment
+      summary: Delete a comment
+      description: Deletes a comment. Only its author or an admin may delete it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentIdPath'
+      responses:
+        '200':
+          description: Comment deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentActionEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/comments/{id}/like:
+    post:
+      tags: [Comments]
+      operationId: toggleCommentLike
+      summary: Like or unlike a comment
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentIdPath'
+      responses:
+        '200':
+          description: New like state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentActionEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/comments/{id}/report:
+    post:
+      tags: [Comments]
+      operationId: reportComment
+      summary: Report a comment
+      description: >-
+        Reports a comment once per user. A comment with three reports is hidden
+        until an admin reviews it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum: [spam, harassment, hate, manipulation, scam, personal, other]
+              required: [reason]
+      responses:
+        '200':
+          description: Report recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentActionEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/admin/comments:
+    get:
+      tags: [Comments]
+      operationId: listCommentModerationQueue
+      summary: List comments awaiting moderation
+      description: Hidden comments and visible comments with at least one report. Available to admins and active moderators.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [hidden, reported]
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Moderation queue returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentModerationQueueEnvelopeResponse'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/admin/comments/{id}:
+    patch:
+      tags: [Comments]
+      operationId: moderateComment
+      summary: Moderate a comment
+      description: >-
+        `restore` shows the comment and clears its reports, `hide` hides it and
+        `delete` removes it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CommentIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [restore, hide, delete]
+              required: [action]
+      responses:
+        '200':
+          description: Moderation applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentActionEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+  /v0/admin/users/{username}/comment-mute:
+    put:
+      tags: [Comments]
+      operationId: setCommentMute
+      summary: Mute or unmute a user from commenting
+      description: Mutes the user for `days` days (1 to 365), or with no end date when `permanent` is true; `days` 0 without `permanent` lifts the mute. Available to admins and active moderators.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days:
+                  type: integer
+                  minimum: 0
+                  maximum: 365
+                permanent:
+                  type: boolean
+                  description: Mute with no end date. `days` is ignored.
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Mute state updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentActionEnvelopeResponse'
+        '400':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '404':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+
+  /v0/admin/comment-mutes:
+    get:
+      tags: [Comments]
+      operationId: listCommentMutes
+      summary: List users muted from commenting
+      description: Mutes still in force, newest first. Available to admins and active moderators.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Muted users.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentMuteListEnvelopeResponse'
+        '401':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '403':
+          $ref: '#/components/responses/CommentReasonFailure'
+        '500':
+          $ref: '#/components/responses/CommentReasonFailure'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -5606,7 +5930,183 @@ components:
       scheme: bearer
       bearerFormat: JWT
 
+  parameters:
+    CommentMarketIdPath:
+      in: path
+      name: id
+      required: true
+      description: Numeric identifier of the market.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    CommentIdPath:
+      in: path
+      name: id
+      required: true
+      description: Numeric identifier of the comment.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  responses:
+    CommentReasonFailure:
+      description: Failure envelope. Comment validation failures include `details.code`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReasonResponse'
+
   schemas:
+    MarketComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        marketId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        body:
+          type: string
+        likes:
+          type: integer
+          format: int64
+        likedByMe:
+          type: boolean
+        reportedByMe:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, marketId, username, body, likes, likedByMe, reportedByMe, createdAt]
+
+    MarketCommentEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          $ref: '#/components/schemas/MarketComment'
+      required: [ok, result]
+
+    MarketCommentListEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            comments:
+              type: array
+              items:
+                $ref: '#/components/schemas/MarketComment'
+            total:
+              type: integer
+              format: int64
+          required: [comments, total]
+      required: [ok, result]
+
+    CommentModerationQueueEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                format: int64
+              marketId:
+                type: integer
+                format: int64
+              marketTitle:
+                type: string
+              username:
+                type: string
+              body:
+                type: string
+              status:
+                type: string
+                enum: [visible, hidden]
+              likes:
+                type: integer
+                format: int64
+              reportCount:
+                type: integer
+                format: int64
+              moderatedBy:
+                type: string
+              authorMuted:
+                type: boolean
+              reports:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                    reason:
+                      type: string
+                    createdAt:
+                      type: string
+                      format: date-time
+              createdAt:
+                type: string
+                format: date-time
+      required: [ok, result]
+
+    CommentMuteListEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              username:
+                type: string
+              permanent:
+                type: boolean
+              mutedUntil:
+                type: string
+                format: date-time
+                description: Absent for permanent mutes.
+              reason:
+                type: string
+              mutedBy:
+                type: string
+              mutedAt:
+                type: string
+                format: date-time
+            required: [username, permanent, reason, mutedBy, mutedAt]
+      required: [ok, result]
+
+    CommentActionEnvelopeResponse:
+      type: object
+      description: Small action result, such as the new like state or whether a report hid the comment.
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          additionalProperties: true
+      required: [ok, result]
+
     ErrorResponse:
       type: object
       properties:

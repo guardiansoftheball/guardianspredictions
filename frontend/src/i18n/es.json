@@ -129,7 +129,43 @@
     "noCommentsHint": "Sé el primero en dar tu opinión.",
     "like": "Me gusta",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "commentRulesLink": "Reglas de la comunidad",
+    "commentOptions": "Opciones del comentario",
+    "report": "Reportar",
+    "delete": "Eliminar",
+    "deleteConfirm": "No se puede deshacer.",
+    "cancel": "Cancelar",
+    "reportTitle": "¿Por qué lo reportás?",
+    "reportSend": "Enviar reporte",
+    "reportThanks": "Gracias, lo vamos a revisar.",
+    "loadMoreComments": "Ver más comentarios",
+    "reportReasons": {
+      "spam": "Spam o publicidad",
+      "harassment": "Insultos o acoso",
+      "hate": "Odio o discriminación",
+      "manipulation": "Info falsa o manipulación",
+      "scam": "Estafa",
+      "personal": "Datos personales",
+      "other": "Otro"
+    },
+    "commentErrors": {
+      "EMPTY": "Escribí algo antes de publicar.",
+      "TOO_LONG": "El comentario puede tener hasta 500 caracteres.",
+      "LINKS_NOT_ALLOWED": "No se permiten links en los comentarios.",
+      "BLOCKED_WORDS": "Tu comentario tiene palabras que no están permitidas.",
+      "DUPLICATE": "Ya publicaste este mismo comentario.",
+      "RATE_LIMITED": "Estás comentando muy rápido. Esperá un momento.",
+      "MUTED": "Tu cuenta tiene los comentarios suspendidos por ahora.",
+      "OWN_COMMENT": "No podés reportar tu propio comentario.",
+      "ALREADY_REPORTED": "Ya reportaste este comentario.",
+      "GENERIC": "Algo salió mal. Probá de nuevo."
+    },
+    "emojiPicker": "Agregar emoji",
+    "emojiSearch": "Buscar emoji",
+    "emojiNoResults": "Sin resultados",
+    "emojiLoading": "Cargando…",
+    "deleteTitle": "Eliminar comentario"
   },
   "footer": {
     "faq": "Preguntas frecuentes",
@@ -175,7 +211,6 @@
     "balance": "Saldo",
     "language": "Idioma",
     "deposit": "Depositar",
-    "depositSoon": "Los depósitos llegan pronto",
     "searchEmpty": "No encontramos mercados",
     "searchSeeAll": "Ver todos los resultados de \"{{query}}\"",
     "signOut": "Cerrar sesion",
@@ -189,7 +224,8 @@
     "search": "Buscar",
     "searchPlaceholder": "Buscar mercados...",
     "browse": "Navegar",
-    "leagues": "Ligas"
+    "leagues": "Ligas",
+    "moderateComments": "Moderar comentarios"
   },
   "error": {
     "title": "Algo salio mal.",
@@ -874,5 +910,96 @@
     "imageFailed": "No se pudo generar la imagen",
     "tradersCount_one": "{{count}} trader",
     "tradersCount_other": "{{count}} traders"
+  },
+  "communityRules": {
+    "rules": [
+      "Sin spam ni publicidad.",
+      "Sin insultos, acoso ni discriminación.",
+      "Sin datos personales de otras personas.",
+      "Sin información falsa para mover un mercado.",
+      "Sin contenido ilegal."
+    ]
+  },
+  "deposit": {
+    "title": "Depositar",
+    "close": "Cerrar",
+    "from": "Desde",
+    "sourceName": "Wallet",
+    "sourceHint": "Tu billetera",
+    "soonBadge": "Próximamente",
+    "amount": "Monto",
+    "currentBalance": "Saldo actual",
+    "afterDeposit": "Después del depósito",
+    "confirmSoon": "Depósitos próximamente",
+    "note": "Pronto vas a poder cargar GOBx desde tu wallet."
+  },
+  "moderation": {
+    "eyebrow": "Moderación",
+    "title": "Comentarios reportados",
+    "subtitle": "Revisá los comentarios que la comunidad reportó y decidí qué hacer con cada uno.",
+    "filters": {
+      "all": "Todos",
+      "reported": "Reportados",
+      "hidden": "Ocultos",
+      "muted": "Silenciados"
+    },
+    "refresh": "Actualizar",
+    "loadError": "No se pudo cargar la cola de moderación.",
+    "muted": "Silenciado",
+    "statusHidden": "Oculto",
+    "statusVisible": "Visible",
+    "reportCount_one": "{{count}} reporte",
+    "reportCount_other": "{{count}} reportes",
+    "keep": "Mantener",
+    "hide": "Ocultar",
+    "delete": "Eliminar",
+    "deleteConfirm": "Va a dejar de verse para todos.",
+    "muteLabel": "Silenciar",
+    "unmute": "Quitar silencio",
+    "daysShort_one": "{{count}}d",
+    "daysShort_other": "{{count}}d",
+    "muteDays_one": "Silenciar {{count}} día",
+    "muteDays_other": "Silenciar {{count}} días",
+    "mutedFor_one": "@{{username}} silenciado por {{count}} día",
+    "mutedFor_other": "@{{username}} silenciado por {{count}} días",
+    "unmuted": "@{{username}} ya puede comentar",
+    "actionError": "No se pudo completar la acción.",
+    "done": {
+      "restore": "Comentario mantenido",
+      "hide": "Comentario ocultado",
+      "delete": "Comentario eliminado"
+    },
+    "empty": {
+      "all": {
+        "title": "Todo en orden",
+        "body": "No hay comentarios para revisar."
+      },
+      "reported": {
+        "title": "Sin reportes pendientes",
+        "body": "Ningún comentario visible tiene reportes."
+      },
+      "hidden": {
+        "title": "No hay comentarios ocultos",
+        "body": "Acá aparecen los que ocultes vos o el sistema al juntar 3 reportes."
+      },
+      "muted": {
+        "title": "Nadie silenciado",
+        "body": "Los usuarios que silencies aparecen acá."
+      }
+    },
+    "perma": "Permanente",
+    "permaLabel": "Silenciar permanentemente",
+    "permanent": "Permanente",
+    "permaConfirm": "@{{username}} no va a poder comentar más. Podés quitarlo después desde Silenciados.",
+    "mutedPerma": "@{{username}} silenciado permanentemente",
+    "until": "Hasta {{date}}",
+    "mutedBy": "Silenciado por @{{username}} · {{date}}",
+    "deleteTitle": "Eliminar comentario",
+    "permaTitle": "Silenciar permanentemente",
+    "permaAction": "Silenciar"
+  },
+  "confirmDialog": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
   }
 }

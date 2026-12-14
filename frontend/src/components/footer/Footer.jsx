@@ -14,7 +14,6 @@ import {
 const LINK_COLUMNS = [
   [
     { labelKey: "footer.faq", to: "#" },
-    { labelKey: "footer.info", to: "/about" },
   ],
   [
     { labelKey: "footer.terms", to: "#" },

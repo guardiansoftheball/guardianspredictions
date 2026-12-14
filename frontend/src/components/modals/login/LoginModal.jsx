@@ -110,7 +110,7 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRe
                 inputMode="numeric"
                 placeholder={t('auth.login.twoFaPlaceholder')}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/D/g, "").slice(0, 6))}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 autoComplete="one-time-code"
                 autoFocus
               />

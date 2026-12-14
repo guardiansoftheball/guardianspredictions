@@ -45,7 +45,7 @@ export default function ToastProvider({ children }) {
       {createPortal(
         <div
           aria-live="polite"
-          className="fixed bottom-20 left-4 right-4 z-[9999] mx-auto flex flex-col items-center gap-3 pointer-events-none lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 lg:items-end"
+          className="fixed bottom-20 left-4 right-4 z-[10100] mx-auto flex flex-col items-center gap-3 pointer-events-none lg:bottom-6 lg:left-auto lg:right-6 lg:mx-0 lg:items-end"
           style={{ maxWidth: "400px" }}
         >
           {toasts.map((t) => (
@@ -62,32 +62,29 @@ export default function ToastProvider({ children }) {
   );
 }
 
+// Neutral toasts: the icon carries the meaning, not the background color.
+const ICON_CLASS = "shrink-0 mt-px text-white";
 const STYLES = {
   success: {
-    border: "border-emerald-400/60",
-    bg: "bg-emerald-950/80",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-400 shrink-0">
-        <path d="M20 6L9 17l-5-5" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={ICON_CLASS} aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M8 12.5l2.5 2.5L16 9.5" />
       </svg>
     ),
   },
   error: {
-    border: "border-red-400/60",
-    bg: "bg-red-950/80",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-red-400 shrink-0">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="15" y1="9" x2="9" y2="15" />
-        <line x1="9" y1="9" x2="15" y2="15" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={ICON_CLASS} aria-hidden="true">
+        <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
       </svg>
     ),
   },
   info: {
-    border: "border-blue-400/60",
-    bg: "bg-blue-950/80",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-400 shrink-0">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={ICON_CLASS} aria-hidden="true">
         <circle cx="12" cy="12" r="10" />
         <line x1="12" y1="16" x2="12" y2="12" />
         <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -103,16 +100,16 @@ function Toast({ toast, onClose }) {
     <div
       className={`
         pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3
-        text-sm text-white shadow-lg backdrop-blur-xl
+        text-sm text-white shadow-2xl
         transition-all duration-300 ease-out
-        ${style.border} ${style.bg}
+        border-white/10 bg-[#34425F]
         ${toast.exiting
           ? "translate-x-full opacity-0"
           : "translate-x-0 opacity-100 animate-slide-in-right"
         }
       `}
     >
-      {style.icon}
+      <span role={toast.type === "error" ? "alert" : undefined} className="contents">{style.icon}</span>
       <p className="flex-1 leading-snug">{toast.message}</p>
       {toast.action && (
         <button

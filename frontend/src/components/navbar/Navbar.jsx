@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link, useHistory, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../../hooks/useToast";
 import logo from "../../assets/logo/logo.png";
 import {
   HomeSVG,
@@ -11,6 +10,7 @@ import {
 import LoginModal from "../modals/login/LoginModal";
 import RegisterModal from "../modals/register/RegisterModal";
 import ForgotPasswordModal from "../modals/forgotpassword/ForgotPasswordModal";
+import DepositModal from "../modals/deposit/DepositModal";
 import MobileSearchSheet from "./MobileSearchSheet";
 import NavSearch from "./NavSearch";
 import BottomSheet from "./BottomSheet";
@@ -122,6 +122,8 @@ const UserChip = ({
   onCreate,
   isAdmin,
   canCreateMarket,
+  canModerateComments,
+  onModerateComments,
   onAdminReview,
   navVisible,
   t,
@@ -245,10 +247,11 @@ const UserChip = ({
           </div>
 
           <MenuDivider />
-          {(isAdmin || canCreateMarket) && (
+          {(isAdmin || canCreateMarket || canModerateComments) && (
             <>
               {isAdmin && <DropdownItem icon={<AdminIcon />} label={t('nav.reviewMarkets')} active={pathname === "/admin/markets/review"} onClick={go(onAdminReview)} />}
               {canCreateMarket && <DropdownItem icon={<CreateIcon />} label={t('nav.create')} active={pathname === "/create"} onClick={go(onCreate)} />}
+              {canModerateComments && <DropdownItem icon={<FlagIcon />} label={t('nav.moderateComments')} active={pathname === "/moderation/comments"} onClick={go(onModerateComments)} />}
               <MenuDivider />
             </>
           )}
@@ -500,6 +503,12 @@ const MoreRow = ({ icon, label, onClick, trailing }) => (
   </button>
 );
 
+const FlagIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 21V4m0 0h11l-1.5 4L15 12H4" />
+  </svg>
+);
+
 const AdminIcon = () => (
   <svg
     width="15"
@@ -612,7 +621,8 @@ let marketTagsCache = null;
 const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
   const sidePad = `max(40px, calc((100% - ${contentWidth}) / 2 + 40px))`;
   const { t, i18n } = useTranslation();
-  const toast = useToast();
+  const [depositOpen, setDepositOpen] = useState(false);
+  const closeDeposit = useCallback(() => setDepositOpen(false), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const openSearch = useCallback(() => setSearchOpen(true), []);
@@ -698,7 +708,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
     const path = history.location.pathname;
     const isPrivate =
       path.startsWith("/portfolio") ||
-      ["/create", "/admin", "/changepassword", "/notifications", "/profile"].some(
+      ["/create", "/admin", "/moderation", "/changepassword", "/notifications", "/profile"].some(
         (p) => path === p || path.startsWith(`${p}/`),
       );
     if (isPrivate) history.push("/");
@@ -810,7 +820,8 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
             </button>
             <button
               type="button"
-              onClick={() => toast.info(t('nav.depositSoon'))}
+              onClick={() => setDepositOpen(true)}
+              aria-haspopup="dialog"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -844,6 +855,8 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
               onCreate={() => history.push("/create")}
               isAdmin={usertype === "ADMIN"}
               canCreateMarket={canCreateMarket}
+              canModerateComments={isActiveModerator}
+              onModerateComments={() => history.push("/moderation/comments")}
               onAdminReview={() => history.push("/admin/markets/review")}
               navVisible={navVisible}
               t={t}
@@ -993,6 +1006,9 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
           {isLoggedIn && canCreateMarket && (
             <MoreRow icon={<CreateIcon />} label={t('nav.create')} onClick={() => goMore("/create")} />
           )}
+          {isLoggedIn && isActiveModerator && (
+            <MoreRow icon={<FlagIcon />} label={t('nav.moderateComments')} onClick={() => goMore("/moderation/comments")} />
+          )}
           {isLoggedIn && usertype !== "ADMIN" && (
             <MoreRow icon={<PersonIcon />} label={t('nav.myProfile')} onClick={() => { closeMore(); handleProfile(); }} />
           )}
@@ -1076,6 +1092,8 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
           onSwitchToLogin={openLoginModal}
         />
       )}
+
+      <DepositModal open={depositOpen} onClose={closeDeposit} balance={userCredit} />
 
       {authModal === "forgot" && (
         <ForgotPasswordModal

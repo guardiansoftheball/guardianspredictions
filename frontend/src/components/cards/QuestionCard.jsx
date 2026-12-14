@@ -36,7 +36,8 @@ const QuestionCard = ({
           {teamLogo && (
             <img
               src={teamLogo}
-              alt="team logo"
+              alt=""
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="w-[46px] h-[34px] sm:w-[52px] sm:h-[38px] shrink-0 object-contain"
             />
           )}

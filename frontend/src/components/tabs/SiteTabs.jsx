@@ -7,8 +7,11 @@ const tabInactiveStyle = "text-white bg-custom-gray-light border-transparent";
 // Styles for the selected tab
 const tabActiveStyle = "text-white bg-primary-pink";
 
+// A tab is identified by its `key` when given (stable across languages), otherwise by its label.
+const tabId = (tab) => tab.key ?? tab.label;
+
 const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
-    const [internalActiveTab, setInternalActiveTab] = useState(defaultTab || tabs[0].label);
+    const [internalActiveTab, setInternalActiveTab] = useState(defaultTab || tabId(tabs[0]));
 
     // Use activeTab prop if provided, otherwise fall back to internal state
     const currentTab = activeTab ?? internalActiveTab;
@@ -29,7 +32,7 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
         }
 
         // Call individual tab's onSelect callback if it exists
-        const tab = tabs.find(t => t.label === tabLabel);
+        const tab = tabs.find(t => tabId(t) === tabLabel);
         if (tab && tab.onSelect) {
             tab.onSelect();
         }
@@ -37,7 +40,7 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
 
     // ── dark variant (glassmorphism / new UI) ──────────────────────────────────
     if (variant === 'dark') {
-        const activeIdx = tabs.findIndex(t => t.label === currentTab);
+        const activeIdx = tabs.findIndex(t => tabId(t) === currentTab);
         const tabCount = tabs.length;
         const pct = 100 / tabCount;
 
@@ -45,11 +48,11 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
             <div style={{ fontFamily: 'Roboto,system-ui,sans-serif' }}>
                 <div style={{ position: 'relative', display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                     {tabs.map(tab => {
-                        const isActive = currentTab === tab.label;
+                        const isActive = currentTab === tabId(tab);
                         return (
                             <button
-                                key={tab.label}
-                                onClick={() => handleTabClick(tab.label)}
+                                key={tabId(tab)}
+                                onClick={() => handleTabClick(tabId(tab))}
                                 onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'rgba(255,255,255,0.85)'; }}
                                 onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = '#5d7189'; }}
                                 style={{
@@ -103,7 +106,7 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
                 </div>
                 <div style={{ padding: '16px' }}>
                     {tabs.map(tab => (
-                        currentTab === tab.label && <div key={tab.label}>{tab.content}</div>
+                        currentTab === tabId(tab) && <div key={tabId(tab)}>{tab.content}</div>
                     ))}
                 </div>
             </div>
@@ -117,9 +120,9 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
             <div className="flex border-b-2 overflow-x-auto">
                 {tabs.map(tab => (
                     <div
-                        key={tab.label}
-                        className={`${tabBaseStyle} ${currentTab === tab.label ? tabActiveStyle : tabInactiveStyle} flex-1 min-w-0`}
-                        onClick={() => handleTabClick(tab.label)}
+                        key={tabId(tab)}
+                        className={`${tabBaseStyle} ${currentTab === tabId(tab) ? tabActiveStyle : tabInactiveStyle} flex-1 min-w-0`}
+                        onClick={() => handleTabClick(tabId(tab))}
                     >
                         {/* Mobile-responsive text with truncation */}
                         <span className="flex min-w-0 items-center justify-center gap-2 text-xs sm:text-sm">
@@ -135,7 +138,7 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab, variant }) => {
             </div>
             <div className="p-4">
                 {tabs.map(tab => (
-                    currentTab === tab.label && <div key={tab.label}>{tab.content}</div>
+                    currentTab === tabId(tab) && <div key={tabId(tab)}>{tab.content}</div>
                 ))}
             </div>
         </div>

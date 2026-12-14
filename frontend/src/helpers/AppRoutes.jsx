@@ -14,6 +14,7 @@ import MarketGroupDetails from '../pages/marketGroupDetails/MarketGroupDetails';
 import User from '../pages/user/User';
 import Style from '../pages/style/Style';
 import AdminDashboard from '../pages/admin/AdminDashboard';
+import CommentModerationPage from '../pages/moderation/CommentModerationPage';
 import NotFound from '../pages/notfound/NotFound';
 import Faq from '../pages/faq/Faq';
 import DesignPreview from '../pages/designpreview/DesignPreview';
@@ -210,6 +211,16 @@ const AppRoutes = () => {
       </Route>
       <Route exact path='/admin/users/add'>
         {renderAdminDashboard({ defaultTab: 'User Governance', defaultUserTab: 'Add User' })}
+      </Route>
+      <Route exact path='/moderation/comments'>
+        {isLoggedIn && !mustChangePassword && (isActiveModerator || auth.usertype === 'ADMIN') ? (
+          <CommentModerationPage />
+        ) : (
+          <Redirect to='/' />
+        )}
+      </Route>
+      <Route exact path='/admin/comments'>
+        {renderAdminDashboard({ defaultTab: 'Comments' })}
       </Route>
       <Route exact path='/admin/cms'>
         {renderAdminDashboard({ defaultTab: 'CMS' })}

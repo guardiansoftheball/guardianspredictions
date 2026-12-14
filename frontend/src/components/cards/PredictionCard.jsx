@@ -38,7 +38,8 @@ const PredictionCard = ({
           {teamLogo && (
             <img
               src={teamLogo}
-              alt="team logo"
+              alt=""
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="w-[42px] h-[30px] sm:w-[46px] sm:h-[34px] shrink-0 object-contain"
             />
           )}
