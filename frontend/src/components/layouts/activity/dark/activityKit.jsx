@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getMarketLabels } from '../../../../utils/labelMapping';
@@ -81,13 +82,13 @@ export function Pager({ page, hasNext, onPrev, onNext, t }) {
     return (
         <nav aria-label={t('activity.pagination')} className="mt-3 flex items-center justify-center gap-2">
             <button type="button" className={btn} onClick={onPrev} disabled={page === 0} aria-label={t('activity.previous')}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                <ChevronLeft size={16} />
             </button>
             <span className="min-w-[4.5rem] text-center text-[12px] font-semibold text-[#8ca0b6]">
                 {t('activity.page', { page: page + 1 })}
             </span>
             <button type="button" className={btn} onClick={onNext} disabled={!hasNext} aria-label={t('activity.next')}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                <ChevronRight size={16} />
             </button>
         </nav>
     );

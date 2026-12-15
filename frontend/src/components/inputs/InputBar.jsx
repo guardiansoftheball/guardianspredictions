@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from "lucide-react";
 
 const RegularInput = ({ value, onChange, placeholder, type = 'text', id, name, autoComplete, required, ariaDescribedBy }) => {
     return (
@@ -41,7 +42,7 @@ const SuccessInput = ({ value, onChange }) => {
         onChange={onChange}
         className="flex-1 px-4 py-2 rounded-md text-white bg-transparent focus:outline-none"
         />
-        <span className="h-5 w-5 text-green-500 mr-2">✓</span>
+        <Check className="h-5 w-5 text-green-500 mr-2" aria-hidden="true" />
     </div>
     );
 };

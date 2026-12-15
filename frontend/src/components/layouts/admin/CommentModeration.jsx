@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../helpers/AuthContent';
 import { useToast } from '../../../hooks/useToast';
 import { useConfirm } from '../../ui/ConfirmDialog';
+import { Check, EyeOff, Flag, Inbox, RefreshCw, Trash2, TriangleAlert, VolumeX } from 'lucide-react';
 import {
   fetchCommentModerationQueue,
   fetchCommentMutes,
@@ -20,21 +21,17 @@ const STATUS_FILTERS = [
 
 const MUTE_OPTIONS = [1, 7, 30];
 
-const Icon = ({ d, size = 15, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-    {[].concat(d).map((path) => <path key={path} d={path} />)}
-  </svg>
-);
+const Icon = ({ d: Glyph, size = 15, className = '' }) => <Glyph size={size} className={className} aria-hidden="true" />;
 
 const ICONS = {
-  check: 'M20 6L9 17l-5-5',
-  eyeOff: ['M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94', 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19', 'M1 1l22 22', 'M14.12 14.12a3 3 0 1 1-4.24-4.24'],
-  trash: ['M3 6h18', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', 'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'],
-  flag: 'M4 21V4m0 0h11l-1.5 4L15 12H4',
-  mute: ['M11 5L6 9H2v6h4l5 4V5z', 'M23 9l-6 6', 'M17 9l6 6'],
-  refresh: ['M23 4v6h-6', 'M20.49 15a9 9 0 1 1-2.12-9.36L23 10'],
-  alert: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
-  inbox: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'],
+  check: Check,
+  eyeOff: EyeOff,
+  trash: Trash2,
+  flag: Flag,
+  mute: VolumeX,
+  refresh: RefreshCw,
+  alert: TriangleAlert,
+  inbox: Inbox,
 };
 
 // Empty-state icon for each tab.

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Check, ChevronDown } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../helpers/AuthContent';
 import Navbar from '../../components/navbar/Navbar';
@@ -430,7 +431,7 @@ const AdminMarketQueue = ({ status }) => {
               const disabled = !sel && (atLimit || !tag.isActive);
               return (
                 <button key={tag.slug} type="button" disabled={disabled || busyKey === k} onClick={() => toggleTag(market, tag.slug)} className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${sel ? 'border-[#9CC9F1] bg-[#9CC9F1]/20 text-white' : 'border-white/20 bg-white/5 text-gray-300 hover:border-white/40'}`}>
-                  {sel ? '✓ ' : ''}{tag.displayName || tag.slug}{!tag.isActive ? ` ${t('adminReview.marketQueue.inactive')}` : ''}
+                  {sel ? <Check size={12} className="mr-1 inline-block align-[-1px]" aria-hidden="true" /> : null}{tag.displayName || tag.slug}{!tag.isActive ? ` ${t('adminReview.marketQueue.inactive')}` : ''}
                 </button>
               );
             })}
@@ -816,7 +817,7 @@ const ColorKeyPicker = ({ value, onChange }) => {
     <div className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white focus:border-[#9CC9F1]/50 focus:outline-none">
         <MarketTagChips tags={[previewTag(selectedOption)]} />
-        <span className="text-xs text-gray-400">▾</span>
+        <ChevronDown size={14} className="shrink-0 text-gray-400" aria-hidden="true" />
       </button>
       {open && (
         <div className="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-white/10 bg-gray-950/95 p-2 shadow-xl backdrop-blur-sm">

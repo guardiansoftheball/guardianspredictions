@@ -1,78 +1,34 @@
 import React, { useState, useMemo } from "react";
+import { Check, ChevronDown, Clock, FileText, Funnel, Globe, Search, Star, Trash2, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 const ChevronIcon = ({ open }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={`shrink-0 transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
-  >
-    <path d="M6 9l6 6l6 -6" />
-  </svg>
+  <ChevronDown size={16} className={`shrink-0 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
 );
 
 const SearchIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="shrink-0 text-white/50"
-  >
-    <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-    <path d="M21 21l-6 -6" />
-  </svg>
+  <Search size={18} className="shrink-0 text-white/50" />
 );
 
 const ClockIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-    <path d="M12 7v5l3 3" />
-  </svg>
+  <Clock size={18} className="shrink-0" />
 );
 
 const CheckIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M5 12l5 5l10 -10" />
-  </svg>
+  <Check size={18} className="shrink-0" />
 );
 
 const StarIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
-  </svg>
+  <Star size={18} className="shrink-0" />
 );
 
 const EventsIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-    <path d="M9 12h6" />
-    <path d="M9 16h6" />
-  </svg>
+  <FileText size={18} className="shrink-0" />
 );
 
 const MarketsIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-    <path d="M3.6 9h16.8" />
-    <path d="M3.6 15h16.8" />
-    <path d="M11.5 3a17 17 0 0 0 0 18" />
-    <path d="M12.5 3a17 17 0 0 1 0 18" />
-  </svg>
+  <Globe size={18} className="shrink-0" />
 );
 
 const FILTER_SECTIONS = [
@@ -125,7 +81,7 @@ const FilterSection = ({ label, Icon, options, selected, onSelect, open, onToggl
                 className={`text-[14px] whitespace-nowrap transition-colors ${isActive ? "text-white font-semibold" : "text-white/60 hover:text-white"}`}
               >
                 {optLabel}
-                {isActive && " ✕"}
+                {isActive && <X size={12} className="ml-1 inline-block align-[-1px]" aria-hidden="true" />}
               </button>
             </li>
           );
@@ -136,26 +92,15 @@ const FilterSection = ({ label, Icon, options, selected, onSelect, open, onToggl
 );
 
 const FilterIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227z" />
-  </svg>
+  <Funnel size={20} />
 );
 
 const CloseIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6l-12 12" />
-    <path d="M6 6l12 12" />
-  </svg>
+  <X size={20} />
 );
 
 const TrashIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-    <path d="M4 7l16 0" />
-    <path d="M10 11l0 6" />
-    <path d="M14 11l0 6" />
-    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-  </svg>
+  <Trash2 size={14} className="shrink-0" />
 );
 
 const FilterPanelContent = ({ openSections, toggleSection, filters, onFilterChange, resultCount, marketChips = [] }) => {
@@ -277,7 +222,7 @@ const FilterPanelContent = ({ openSections, toggleSection, filters, onFilterChan
                 }`}
               >
                 {chip}
-                {isActive && " ✕"}
+                {isActive && <X size={12} className="ml-1 inline-block align-[-1px]" aria-hidden="true" />}
               </button>
             );
           })}

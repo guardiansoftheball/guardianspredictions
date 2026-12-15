@@ -1,22 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Bookmark, CircleCheck, Flame, Search, Sparkles, TrendingUp, Volleyball, X } from "lucide-react";
 import { useHistory } from "react-router-dom";
 import BottomSheet from "./BottomSheet";
 
-const Icon = ({ d, size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {d}
-  </svg>
-);
+const Icon = ({ d: Glyph, size = 16 }) => <Glyph size={size} aria-hidden="true" />;
 
 const ICONS = {
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-  newest: <><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></>,
-  trending: <><path d="m3 17 6-6 4 4 8-8" /><path d="M14 7h7v7" /></>,
-  popular: <><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.6 1.5-3.5C10 9 11 6 12 3Z" /></>,
-  matches: <><circle cx="12" cy="12" r="9" /><path d="m12 7 3.5 2.5-1.3 4h-4.4l-1.3-4Z" /></>,
-  resolved: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>,
-  following: <><path d="M6 4h12v17l-6-4-6 4Z" /></>,
-  clear: <><path d="M18 6 6 18M6 6l12 12" /></>,
+  search: Search,
+  newest: Sparkles,
+  trending: TrendingUp,
+  popular: Flame,
+  matches: Volleyball,
+  resolved: CircleCheck,
+  following: Bookmark,
+  clear: X,
 };
 
 const MobileSearchSheet = ({ open, onClose, leagues = [], t }) => {

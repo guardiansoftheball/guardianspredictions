@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FONT, COLOR, CARD_ELEVATED } from "../../styles/darkTokens";
 
@@ -8,20 +9,7 @@ const LANGUAGES = [
 ];
 
 const GlobeIcon = () => (
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="12" cy="12" r="10" />
-    <path d="M2 12h20" />
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z" />
-  </svg>
+  <Globe size={14} />
 );
 
 const LanguageSelector = () => {
@@ -62,24 +50,7 @@ const LanguageSelector = () => {
       >
         <GlobeIcon />
         {currentLabel}
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 12 12"
-          fill="none"
-          style={{
-            transition: "transform .2s",
-            transform: open ? "rotate(180deg)" : "rotate(0deg)",
-          }}
-        >
-          <path
-            d="M2 4l4 4 4-4"
-            stroke={COLOR.muted}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <ChevronDown size={10} color={COLOR.muted} style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }} />
       </button>
 
       {open && (
@@ -132,9 +103,7 @@ const LanguageSelector = () => {
               >
                 {label}
                 {active && (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={COLOR.accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: "auto" }}>
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+                  <Check size={12} color={COLOR.accent} style={{ marginLeft: "auto" }} />
                 )}
               </button>
             );

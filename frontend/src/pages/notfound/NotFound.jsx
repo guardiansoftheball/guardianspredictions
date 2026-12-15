@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Frown, House, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Navbar from "../../components/navbar/Navbar";
@@ -31,23 +32,7 @@ const NotFound = () => {
 
         {/* Icon */}
         <div className="mt-4 mb-6">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="48"
-            height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-white/30"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M16 16s-1.5-2-4-2-4 2-4 2" />
-            <line x1="9" y1="9" x2="9.01" y2="9" />
-            <line x1="15" y1="9" x2="15.01" y2="9" />
-          </svg>
+          <Frown size={48} className="text-white/30" />
         </div>
 
         {/* Text */}
@@ -68,20 +53,7 @@ const NotFound = () => {
               border: "1px solid rgba(156,201,241,0.3)",
             }}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
+            <House size={16} />
             {t("notFound.goHome", "Go Home")}
           </Link>
 
@@ -89,20 +61,7 @@ const NotFound = () => {
             to="/new-markets"
             className="flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 text-sm font-semibold text-white/70 hover:text-white hover:border-white/40 transition-all duration-200 hover:scale-105"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+            <Search size={16} />
             {t("notFound.browseMarkets", "Browse Markets")}
           </Link>
         </div>

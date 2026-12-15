@@ -1,11 +1,10 @@
 import React from "react";
+import { Check } from "lucide-react";
 import BookmarkButton from "./BookmarkButton";
 import { getOptionTheme } from "../../styles/optionThemes";
 
 const CheckIcon = ({ size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
+  <Check size={size} aria-hidden="true" />
 );
 
 // Binary: pass `result` ("YES" | "NO"). Multi-answer: `options` with one `won: true`.

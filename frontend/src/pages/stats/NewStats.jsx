@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { ArrowDown, ChartLine, ChartNoAxesColumnIncreasing, Check, ChevronLeft, ChevronRight, RotateCw, SlidersHorizontal, X } from "lucide-react";
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
@@ -137,7 +138,7 @@ const NavCard = ({ icon, title, description, onClick }) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
       <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.07)', color: '#C9CDD3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
       {/* Arrow down: the card scrolls to its section further down the page */}
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7D848F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="M19 12l-7 7-7-7" /></svg>
+      <ArrowDown size={16} color="#7D848F" aria-hidden="true" />
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
       <span style={{ fontSize: '16px', fontWeight: 600, color: '#F3F4F6' }}>{title}</span>
@@ -149,16 +150,16 @@ const NavCard = ({ icon, title, description, onClick }) => (
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
 const ChartIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
+  <ChartLine size={18} />
 );
 const SlidersIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+  <SlidersHorizontal size={18} />
 );
 const RefreshIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+  <RotateCw size={14} />
 );
 const LeaderboardIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="14" width="4" height="7" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="16" y="3" width="4" height="18" rx="1" /></svg>
+  <ChartNoAxesColumnIncreasing size={18} />
 );
 
 // ─── Recharts tooltip ─────────────────────────────────────────────────────────
@@ -381,11 +382,11 @@ const NewStats = () => {
                 <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                   <button type="button" aria-label="Previous page" disabled={lbLoading || page <= 0} onClick={() => fetchLeaderboard(Math.max(0, page - 1))}
                     style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'transparent', border: '1px solid rgba(255,255,255,0.12)', color: page > 0 ? '#C9CDD3' : '#5F6670', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: page > 0 ? 'pointer' : 'not-allowed' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                    <ChevronLeft size={16} />
                   </button>
                   <button type="button" aria-label="Next page" disabled={lbLoading || !hasNextPage} onClick={() => fetchLeaderboard(page + 1)}
                     style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'transparent', border: '1px solid rgba(255,255,255,0.12)', color: hasNextPage ? '#C9CDD3' : '#5F6670', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: hasNextPage ? 'pointer' : 'not-allowed' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                    <ChevronRight size={16} />
                   </button>
                 </div>
               </div>
@@ -556,7 +557,7 @@ const NewStats = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
                       <div style={{ width: '48px', height: '48px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: `2px solid ${isBalanced ? 'rgba(52,211,153,0.5)' : 'rgba(251,113,133,0.5)'}`, background: isBalanced ? 'rgba(52,211,153,0.1)' : 'rgba(251,113,133,0.1)' }}>
-                        <span style={{ fontSize: '16px', fontWeight: 700, color: isBalanced ? COLORS.emerald : COLORS.rose }}>{isBalanced ? '✓' : '✗'}</span>
+                        {isBalanced ? <Check size={18} color={COLORS.emerald} aria-hidden="true" /> : <X size={18} color={COLORS.rose} aria-hidden="true" />}
                       </div>
                       <div>
                         <div style={{ fontSize: '14px', fontWeight: 600, color: '#F3F4F6' }}>{isBalanced ? t('stats.metrics.systemBalanced') : t('stats.metrics.systemImbalanced')}</div>

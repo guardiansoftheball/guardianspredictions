@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { Activity, Bookmark, ChartColumn, ChevronDown, CircleHelp, CircleUser, Clock, Download, Flag, Globe, House, LayoutGrid, LogOut, Menu, Plus, Search, Settings, SquareCheckBig, Star, TrendingUp, User } from "lucide-react";
 import { Link, useHistory, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "../../assets/logo/logo.png";
@@ -30,16 +31,15 @@ const NAV_LINKS = [
 
 // Line icons for the second nav row, same stroke as the user menu icons.
 const ROW_ICONS = {
-  "nav.trending": <><path d="m3 17 6-6 4 4 8-8" /><path d="M14 7h7v7" /></>,
-  "nav.markets": <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
-  "nav.stats": <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  "nav.trending": TrendingUp,
+  "nav.markets": LayoutGrid,
+  "nav.stats": ChartColumn,
 };
 
-const RowIcon = ({ name }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ opacity: 0.85 }}>
-    {ROW_ICONS[name]}
-  </svg>
-);
+const RowIcon = ({ name }) => {
+  const Glyph = ROW_ICONS[name];
+  return <Glyph size={16} aria-hidden="true" style={{ opacity: 0.85 }} />;
+};
 
 // Links in the second nav row: quiet by default, white with an underline when active.
 const rowLinkStyle = (active) => ({
@@ -69,17 +69,15 @@ const linkStyle = {
 };
 
 const BOTTOM_ICONS = {
-  home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></>,
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-  markets: <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
-  more: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  home: House,
+  search: Search,
+  markets: LayoutGrid,
+  more: Menu,
 };
 
-const BottomNavIcon = ({ d }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {d}
-  </svg>
-);
+const BottomNavIcon = ({ d: Glyph }) => {
+  return <Glyph size={22} aria-hidden="true" />;
+};
 
 const BOTTOM_NAV = [
   { key: "home", labelKey: "nav.home", to: "/", icon: BOTTOM_ICONS.home },
@@ -90,25 +88,11 @@ const BOTTOM_NAV = [
 
 // ── User chip with dropdown ────────────────────────────────────────────────────
 const BetsIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <path d="M9 12l2 2 4-4" />
-  </svg>
+  <SquareCheckBig size={15} />
 );
 
 const WatchlistIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z" />
-  </svg>
+  <Bookmark size={15} />
 );
 
 const UserChip = ({
@@ -174,9 +158,7 @@ const UserChip = ({
           color: COLOR.text,
         }}
       >
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }}>
-          <path d="M2 4l4 4 4-4" stroke={COLOR.muted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronDown size={16} color={COLOR.muted} style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }} />
         <span style={{ fontSize: "15px", maxWidth: "120px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {username}
         </span>
@@ -282,21 +264,20 @@ const UserChip = ({
 };
 
 const MENU_ICONS = {
-  portfolio: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
-  positions: <path d="M3 12h4l3-8 4 16 3-8h4" />,
-  activity: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-  favorites: <path d="M6 3h12v18l-6-5-6 5z" />,
-  settings: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></>,
-  help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" /></>,
-  logout: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3" />,
-  language: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
+  portfolio: CircleUser,
+  positions: Activity,
+  activity: Clock,
+  favorites: Bookmark,
+  settings: Settings,
+  help: CircleHelp,
+  logout: LogOut,
+  language: Globe,
 };
 
-const MenuIcon = ({ name }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {MENU_ICONS[name]}
-  </svg>
-);
+const MenuIcon = ({ name }) => {
+  const Glyph = MENU_ICONS[name];
+  return <Glyph size={18} aria-hidden="true" />;
+};
 
 const LanguageRow = ({ i18n, label }) => {
   const current = (i18n?.language || "en").startsWith("es") ? "es" : "en";
@@ -410,24 +391,7 @@ const LanguageDropdown = ({ i18n }) => {
         }}
       >
         <GlobeIcon />
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 12 12"
-          fill="none"
-          style={{
-            transition: "transform .2s",
-            transform: open ? "rotate(180deg)" : "rotate(0deg)",
-          }}
-        >
-          <path
-            d="M2 4l4 4 4-4"
-            stroke={COLOR.muted}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <ChevronDown size={10} color={COLOR.muted} style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }} />
       </button>
 
       {open && (
@@ -504,107 +468,31 @@ const MoreRow = ({ icon, label, onClick, trailing }) => (
 );
 
 const FlagIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 21V4m0 0h11l-1.5 4L15 12H4" />
-  </svg>
+  <Flag size={15} aria-hidden="true" />
 );
 
 const AdminIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-  </svg>
+  <Star size={15} />
 );
 
 const PersonIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-  </svg>
+  <User size={15} />
 );
 
 const CreateIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <line x1="12" y1="5" x2="12" y2="19" />
-    <line x1="5" y1="12" x2="19" y2="12" />
-  </svg>
+  <Plus size={15} />
 );
 
 const GlobeIcon = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="12" cy="12" r="10" />
-    <path d="M2 12h20" />
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z" />
-  </svg>
+  <Globe size={20} />
 );
 
 const HelpIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="12" cy="12" r="10" />
-    <path d="M12 16v.01" />
-    <path d="M12 13a2 2 0 0 0 .914-3.782 1.98 1.98 0 0 0-2.414.483" />
-  </svg>
+  <CircleHelp size={15} />
 );
 
 const LogoutIcon = () => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-    <polyline points="16 17 21 12 16 7" />
-    <line x1="21" y1="12" x2="9" y2="12" />
-  </svg>
+  <LogOut size={15} />
 );
 
 // In-flow nav: 24px top padding + 48px main row + 8px gap + 40px links row + 16px margin.
@@ -838,9 +726,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
                 whiteSpace: "nowrap",
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-              </svg>
+              <Download size={14} aria-hidden="true" />
               {t('nav.deposit')}
             </button>
             <span aria-hidden="true" style={{ width: "1px", height: "28px", background: "rgba(255,255,255,0.25)" }} />

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X } from "lucide-react";
 import { createPortal } from 'react-dom';
 import { resolveMarket, resolveMarketGroup } from './ResolveUtils';
 import { useMarketLabels } from '../../../hooks/useMarketLabels';
@@ -156,7 +157,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                     cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 }}
                             >
-                                ✕
+                                <X size={16} aria-hidden="true" />
                             </button>
                         </div>
 

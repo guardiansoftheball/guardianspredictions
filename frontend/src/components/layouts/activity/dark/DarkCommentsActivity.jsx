@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Ellipsis, Heart } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../helpers/AuthContent';
 import { COLOR } from '../../../../styles/darkTokens';
@@ -31,17 +32,13 @@ const errorMessage = (err, t) => {
 
 function HeartIcon({ filled }) {
     return (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
-        </svg>
+        <Heart size={15} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
     );
 }
 
 function DotsIcon() {
     return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
-        </svg>
+        <Ellipsis size={16} aria-hidden="true" />
     );
 }
 
@@ -149,9 +146,7 @@ function CommunityRules({ t }) {
         <details className="group mt-2 px-1 text-[12px] text-[#6b7f95]">
             <summary className="inline-flex cursor-pointer list-none items-center gap-1 font-semibold text-[#8ca0b6] hover:text-white [&::-webkit-details-marker]:hidden">
                 {t('activity.commentRulesLink')}
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open:rotate-180">
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
+                <ChevronDown size={12} aria-hidden="true" className="transition-transform group-open:rotate-180" />
             </summary>
             <ul className="mt-2 list-disc space-y-1 pl-4 leading-relaxed">
                 {Array.isArray(rules) && rules.map((rule) => <li key={rule}>{rule}</li>)}

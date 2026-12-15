@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Check, ChevronDown } from "lucide-react";
 import { useAuth } from '../../../helpers/AuthContent';
 import SiteTabs from '../../tabs/SiteTabs';
 import MarketLifecycleTable from '../profile/MarketLifecycleTable';
@@ -748,7 +749,7 @@ const AdminMarketQueue = ({ status }) => {
                   }`}
                   title={disabled ? `A market can have up to ${maxMarketTagsPerMarket} active tags.` : tag.description || tag.displayName}
                 >
-                  {selected ? '✓ ' : ''}
+                  {selected ? <Check size={12} className="mr-1 inline-block align-[-1px]" aria-hidden="true" /> : null}
                   {tag.displayName || tag.slug}
                   {!tag.isActive ? ' (inactive)' : ''}
                 </button>
@@ -1673,7 +1674,7 @@ const ColorKeyPicker = ({ value, onChange }) => {
         className="flex w-full items-center justify-between gap-3 rounded-md border border-gray-600 bg-gray-800 px-3 py-2 text-left text-white focus:border-primary-pink focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
       >
         <MarketTagChips tags={[previewTag(selectedOption)]} />
-        <span className="text-xs text-gray-400">▾</span>
+        <ChevronDown size={14} className="shrink-0 text-gray-400" aria-hidden="true" />
       </button>
       {open && (
         <div

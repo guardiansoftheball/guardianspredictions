@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { useHistory } from "react-router-dom";
 import { searchMarkets } from "../../api/marketsApi";
 import { formatMoney } from "../../helpers/currency";
@@ -29,10 +30,7 @@ function toResults(data) {
 }
 
 const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5" />
-  </svg>
+  <Search size={16} aria-hidden="true" />
 );
 
 const NavSearch = ({ t }) => {

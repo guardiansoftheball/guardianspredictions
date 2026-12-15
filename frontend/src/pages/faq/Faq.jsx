@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { ChevronDown as ChevronDownIcon, X } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 import Navbar from '../../components/navbar/Navbar';
 import Footer from '../../components/footer/Footer';
@@ -24,20 +25,7 @@ const FAQ_DATA = [
 ];
 
 const ChevronDown = ({ isOpen }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="white"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={`flex-shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-  >
-    <path d="M6 9l6 6 6-6" />
-  </svg>
+  <ChevronDownIcon size={20} color="white" className={`flex-shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
 );
 
 function Faq() {
@@ -98,7 +86,7 @@ function Faq() {
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                 aria-label="Clear search"
               >
-                &times;
+                <X size={16} aria-hidden="true" />
               </button>
             )}
           </div>

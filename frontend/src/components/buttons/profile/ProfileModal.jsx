@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { X } from "lucide-react";
 import { FONT, FONT_HEAD, COLOR } from '../../../styles/darkTokens';
 
 const ProfileModal = ({ isOpen, onClose, children, title }) => {
@@ -62,7 +63,7 @@ const ProfileModal = ({ isOpen, onClose, children, title }) => {
                         justifyContent: 'center',
                     }}
                 >
-                    ✕
+                    <X size={18} aria-hidden="true" />
                 </button>
                 <h2
                     style={{

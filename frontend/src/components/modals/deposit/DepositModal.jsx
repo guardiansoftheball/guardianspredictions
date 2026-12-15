@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Info, Wallet, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CURRENCY, formatMoney } from "../../../helpers/currency";
@@ -53,9 +54,7 @@ export default function DepositModal({ open, onClose, balance }) {
             aria-label={t("deposit.close")}
             className="flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -65,11 +64,7 @@ export default function DepositModal({ open, onClose, balance }) {
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06]">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-white/80" aria-hidden="true">
-                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
-                <path d="M21 9h-5a3 3 0 0 0 0 6h5V9z" />
-                <path d="M16.5 12h.01" />
-              </svg>
+              <Wallet size={18} className="text-white/80" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold">{t("deposit.sourceName")}</p>
@@ -140,10 +135,7 @@ export default function DepositModal({ open, onClose, balance }) {
           </button>
 
           <p className="mt-4 flex items-start gap-2 text-[12px] leading-snug text-white/45">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-px shrink-0" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 16v-4M12 8h.01" />
-            </svg>
+            <Info size={14} className="mt-px shrink-0" aria-hidden="true" />
             {t("deposit.note")}
           </p>
         </div>

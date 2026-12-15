@@ -1,4 +1,5 @@
 import React, { useRef, useCallback, useMemo } from "react";
+import { Copy, Link as LinkIcon, User, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../hooks/useToast";
@@ -419,9 +420,7 @@ export default function ShareModal({
             onMouseEnter={(e) => e.currentTarget.style.color = COLOR.text}
             onMouseLeave={(e) => e.currentTarget.style.color = COLOR.muted}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X size={20} />
           </button>
         </div>
 
@@ -516,7 +515,7 @@ export default function ShareModal({
               }}>
                 {numUsers > 0 && (
                   <span style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" /></svg>
+                    <User size={11} />
                     {t('share.tradersCount', { count: numUsers })}
                   </span>
                 )}
@@ -568,17 +567,11 @@ export default function ShareModal({
           justifyContent: "center",
         }}>
           <ShareButton onClick={handleCopyLink} variant="secondary">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
+            <LinkIcon size={15} />
             {t('share.copyLink')}
           </ShareButton>
           <ShareButton onClick={handleCopyImage} variant="secondary">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
+            <Copy size={15} />
             {t('share.copyImage')}
           </ShareButton>
           <ShareButton onClick={handleShareX} variant="primary">

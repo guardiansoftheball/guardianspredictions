@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { Search } from "lucide-react";
 import { useHistory, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Navbar from "../../components/navbar/Navbar";
@@ -226,21 +227,7 @@ const NewMarkets = () => {
           <div className="flex-1 justify-items-center">
             {filteredCards.length === 0 && !marketsLoading ? (
               <div className="flex flex-col items-center justify-center py-20 text-white/50">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="48"
-                  height="48"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="mb-4 opacity-40"
-                >
-                  <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-                  <path d="M21 21l-6 -6" />
-                </svg>
+                <Search size={48} className="mb-4 opacity-40" />
                 <p className="text-lg font-semibold mb-1">
                   {t("markets.noResults")}
                 </p>

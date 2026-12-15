@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Bookmark, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, Clock, Flag, Globe, Info, MessageSquare, Share, TriangleAlert, User, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -947,8 +948,8 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
                 </span>
                 <button onClick={() => { setRangeSelect(null); setDragState(null); }}
                   style={{ background: "none", border: "none", color: "#5d7189",
-                    font: `700 12px ${FONT_BODY}`, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>
-                  ✕
+                    font: `700 12px ${FONT_BODY}`, cursor: "pointer", padding: "0 2px", lineHeight: 1, display: "flex" }}>
+                  <X size={12} aria-hidden="true" />
                 </button>
               </div>
             );
@@ -2132,9 +2133,7 @@ function GroupResolvedPanel({ answers, t }) {
               {a.answerLabel}
             </span>
             {won ? (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={theme.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
+              <Check size={16} color={theme.color} aria-hidden="true" />
             ) : null}
           </div>
         );
@@ -2418,9 +2417,7 @@ function GroupResolutionAlert({ options }) {
         className="mb-4 inline-flex w-fit self-start items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium"
         style={{ background: theme.bg, border: `1px solid ${theme.activeBorder}`, color: theme.text }}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M20 6 9 17l-5-5" />
-        </svg>
+        <Check size={14} aria-hidden="true" />
         {title} · {t("marketDetails.groupWinner")} {winners.map((w) => w.label).join(", ")}
       </div>
     );
@@ -2429,18 +2426,12 @@ function GroupResolutionAlert({ options }) {
   }
 
   // Neutral panel for every tone; the icon tells them apart.
-  const iconPath = {
-    winner: "M4 21V4m0 0h11l-1.5 4L15 12H4",
-    partial: "M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
-    neutral: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-  }[tone];
+  const ToneIcon = { winner: Flag, partial: TriangleAlert, neutral: Info }[tone];
 
   return (
     <div role="status" className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-white/70">
       <div className="flex items-center">
-        <svg className="mr-3 h-5 w-5 shrink-0 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} />
-        </svg>
+        <ToneIcon className="mr-3 h-5 w-5 shrink-0 text-white/70" aria-hidden="true" />
         <div>
           <p className="text-sm font-semibold text-white">{title}</p>
           <p className="text-sm">{body}</p>
@@ -2536,20 +2527,7 @@ function ActivityOptionPicker({ label, options, value, onChange }) {
       >
         {current && dot(current.color)}
         <span id="activity-option-value">{current?.label}</span>
-        <svg
-          aria-hidden="true"
-          width="10"
-          height="10"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke={MUTED}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <ChevronDown aria-hidden="true" size={10} color={MUTED} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
       </button>
 
       {open && menuPos && (
@@ -2611,20 +2589,7 @@ function ActivityOptionPicker({ label, options, value, onChange }) {
                     {opt.pct}%
                   </span>
                 )}
-                <svg
-                  aria-hidden="true"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke={TEXT}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ visibility: selected ? "visible" : "hidden" }}
-                >
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
+                <Check aria-hidden="true" size={12} color={TEXT} style={{ visibility: selected ? "visible" : "hidden" }} />
               </li>
             );
           })}
@@ -2725,15 +2690,7 @@ function MarketLayout({
           }
           onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
         >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path
-              d="M7.5 2L3.5 6l4 4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ChevronLeft size={12} />
           {t('nav.markets')}
         </Link>
       </div>
@@ -2785,9 +2742,7 @@ function MarketLayout({
               onMouseEnter={(e) => e.currentTarget.style.opacity = "1"}
               onMouseLeave={(e) => e.currentTarget.style.opacity = "0.7"}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={MUTED} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <MessageSquare size={18} color={MUTED} />
             </button>
             {/* Share */}
             <button
@@ -2798,9 +2753,7 @@ function MarketLayout({
               onMouseEnter={(e) => e.currentTarget.style.opacity = "1"}
               onMouseLeave={(e) => e.currentTarget.style.opacity = "0.7"}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={MUTED} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
-              </svg>
+              <Share size={18} color={MUTED} />
             </button>
             {/* Bookmark */}
             <button
@@ -2814,9 +2767,7 @@ function MarketLayout({
               onMouseEnter={(e) => e.currentTarget.style.opacity = "1"}
               onMouseLeave={(e) => { if (!bookmarked) e.currentTarget.style.opacity = "0.7"; }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill={bookmarked ? COLOR.yesText : "none"} stroke={bookmarked ? COLOR.yesText : MUTED} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-              </svg>
+              <Bookmark size={18} fill={bookmarked ? COLOR.yesText : "none"} color={bookmarked ? COLOR.yesText : MUTED} />
             </button>
             {canResolve && (
               <ResolveModalButton
@@ -2844,9 +2795,7 @@ function MarketLayout({
         }}>
           {skeleton && !creatorUsername ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-              </svg>
+              <User size={13} />
               <SkelText>@username</SkelText>
             </span>
           ) : (
@@ -2857,25 +2806,19 @@ function MarketLayout({
               onMouseEnter={(e) => e.currentTarget.style.color = TEXT}
               onMouseLeave={(e) => e.currentTarget.style.color = MUTED}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-              </svg>
+              <User size={13} />
               @{creatorUsername}
             </Link>
           )}
           <span style={{ opacity: 0.3 }}>·</span>
           {skeleton && !closesLabel ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-              </svg>
+              <Clock size={13} />
               <SkelText>{t('marketDetails.closes')} 00/00/0000</SkelText>
             </span>
           ) : (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-              </svg>
+              <Clock size={13} />
               {closesLabel === "Closed"
                 ? t('marketDetails.groupResolvedTitle')
                 : `${t('marketDetails.closes')} ${closesLabel}`}
@@ -2884,16 +2827,12 @@ function MarketLayout({
           <span style={{ opacity: 0.3 }}>·</span>
           {skeleton && previewVolume == null ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
+              <ChartNoAxesColumn size={13} />
               <SkelText>0.0k {t('marketDetails.vol')}</SkelText>
             </span>
           ) : (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
+              <ChartNoAxesColumn size={13} />
               {formatMoneyCompact(skeleton ? previewVolume : totalVolume)} {t('marketDetails.vol')}
             </span>
           )}
@@ -2901,9 +2840,7 @@ function MarketLayout({
             <>
               <span style={{ opacity: 0.3 }}>·</span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
+                <Users size={13} />
                 {t('marketDetails.tradersCount', { count: numUsers, value: fmt(numUsers) })}
               </span>
             </>
@@ -3000,9 +2937,7 @@ function MarketLayout({
               onBlur={(e) => e.currentTarget.style.background = "transparent"}
             >
               <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
+                <Globe size={15} />
                 {t('filters.allEvents', 'All Events')}
               </span>
             </Link>
@@ -3788,8 +3723,8 @@ function BinaryChart({
                 </span>
                 <button onClick={() => { setBcRangeSelect(null); setBcDragState(null); }}
                   style={{ background: "none", border: "none", color: "#5d7189",
-                    font: `700 12px ${FONT_BODY}`, cursor: "pointer", padding: "0 2px", lineHeight: 1 }}>
-                  ✕
+                    font: `700 12px ${FONT_BODY}`, cursor: "pointer", padding: "0 2px", lineHeight: 1, display: "flex" }}>
+                  <X size={12} aria-hidden="true" />
                 </button>
               </div>
             );

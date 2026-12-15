@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { X } from "lucide-react";
 import { searchMarkets } from '../../api/marketsApi';
 import { RegularInput } from '../inputs/InputBar';
 
@@ -62,7 +63,7 @@ const GlobalSearchBar = ({ onSearchResults, currentStatus, isSearching, setIsSea
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
                         title="Clear search"
                     >
-                        ✕
+                        <X size={16} aria-hidden="true" />
                     </button>
                 )}
                 {loading && (

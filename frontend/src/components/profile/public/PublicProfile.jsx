@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ArrowUpRight, Share } from "lucide-react";
 import { CARD } from "../../../styles/darkTokens";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../hooks/useToast";
@@ -27,9 +28,7 @@ const linkLabel = (url) => {
 };
 
 const ShareIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
-  </svg>
+  <Share size={16} aria-hidden="true" />
 );
 
 const StatCell = ({ label, value, className = "text-white" }) => (
@@ -111,7 +110,7 @@ const PublicProfile = ({ userData }) => {
                       rel="noopener noreferrer nofollow"
                       className="rounded-full bg-black/20 px-2.5 py-1 text-[12px] text-white/70 no-underline ring-1 ring-white/10 transition-colors hover:text-white hover:ring-white/25"
                     >
-                      {linkLabel(url)} ↗
+                      {linkLabel(url)} <ArrowUpRight size={12} className="inline-block align-[-1px]" aria-hidden="true" />
                     </a>
                   ))}
                 </div>
