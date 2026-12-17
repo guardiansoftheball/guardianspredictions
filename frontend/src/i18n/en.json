@@ -173,7 +173,10 @@
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
     "email": "Email",
-    "followUs": "Follow us on"
+    "followUs": "Follow us on",
+    "platform": "Platform",
+    "legal": "Legal",
+    "contact": "Contact"
   },
   "home": {
     "showMoreMarkets": "Show more markets"
@@ -853,7 +856,7 @@
   },
   "faq": {
     "eyebrow": "Support",
-    "heading": "Frequently Asked Questions",
+    "heading": "Frequently asked questions",
     "subtitle": "Find answers to common questions about the platform.",
     "searchPlaceholder": "Search questions...",
     "noResults": "No questions match your search.",
@@ -864,7 +867,8 @@
     "q3": "How are market prices calculated?",
     "a3": "We use the LMSR (Logarithmic Market Scoring Rule) pricing mechanism. This automated market maker adjusts prices based on the volume of bets on each outcome, ensuring there is always liquidity and that prices reflect the collective belief of all participants.",
     "q4": "Can I create my own market?",
-    "a4": "Yes! If your account has the required permissions, you can create markets by clicking \"Create\" in the navigation menu. Define a clear question, set the possible outcomes, and submit it for review. Once approved, your market goes live."
+    "a4": "Yes! If your account has the required permissions, you can create markets by clicking \"Create\" in the navigation menu. Define a clear question, set the possible outcomes, and submit it for review. Once approved, your market goes live.",
+    "clearSearch": "Clear search"
   },
   "performance": {
     "totalPnl": "Profit / loss",
@@ -909,7 +913,9 @@
     "imageCopyFailed": "Failed to copy image",
     "imageFailed": "Failed to generate image",
     "tradersCount_one": "{{count}} trader",
-    "tradersCount_other": "{{count}} traders"
+    "tradersCount_other": "{{count}} traders",
+    "yes": "Yes",
+    "no": "No"
   },
   "communityRules": {
     "rules": [

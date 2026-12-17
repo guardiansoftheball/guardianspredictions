@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode"
 
 	"socialpredict/internal/domain/boundary"
 	dmarkets "socialpredict/internal/domain/markets"
@@ -285,10 +286,70 @@ func (r *GormRepository) Search(ctx context.Context, query string, filters dmark
 	return markets, nil
 }
 
+// searchFoldPairs lists the accented letters folded to plain ASCII so that
+// "superclasico" finds "Superclásico". Uppercase variants are included because
+// SQLite's LOWER only handles ASCII.
+var searchFoldPairs = [][2]string{
+	{"á", "a"}, {"é", "e"}, {"í", "i"}, {"ó", "o"}, {"ú", "u"}, {"ü", "u"}, {"ñ", "n"},
+	{"Á", "a"}, {"É", "e"}, {"Í", "i"}, {"Ó", "o"}, {"Ú", "u"}, {"Ü", "u"}, {"Ñ", "n"},
+}
+
+var searchTermFolder = func() *strings.Replacer {
+	args := make([]string, 0, len(searchFoldPairs)*2)
+	for _, pair := range searchFoldPairs {
+		args = append(args, pair[0], pair[1])
+	}
+	return strings.NewReplacer(args...)
+}()
+
+// foldSearchColumn wraps a column in SQL that lowercases it and strips accents,
+// using only REPLACE/LOWER so it behaves the same on Postgres and SQLite.
+func foldSearchColumn(column string) string {
+	expr := "COALESCE(" + column + ", '')"
+	for _, pair := range searchFoldPairs {
+		expr = "REPLACE(" + expr + ", '" + pair[0] + "', '" + pair[1] + "')"
+	}
+	return "LOWER(" + expr + ")"
+}
+
+// searchTerms splits a query into lowercase, accent-free words. Every word must
+// match somewhere, in any order ("river boca" finds "Boca vs River").
+func searchTerms(query string) []string {
+	folded := searchTermFolder.Replace(strings.ToLower(query))
+	words := strings.FieldsFunc(folded, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+	terms := make([]string, 0, len(words))
+	for _, word := range words {
+		if len(word) >= 2 {
+			terms = append(terms, word)
+		}
+	}
+	return terms
+}
+
+var searchTermClause = "(" +
+	foldSearchColumn("markets.question_title") + " LIKE ? OR " +
+	foldSearchColumn("markets.description") + " LIKE ? OR " +
+	"EXISTS (SELECT 1 FROM market_group_members sgm " +
+	"LEFT JOIN market_groups sg ON sg.id = sgm.group_id AND sg.deleted_at IS NULL " +
+	"WHERE sgm.market_id = markets.id AND sgm.deleted_at IS NULL AND (" +
+	foldSearchColumn("sg.question_title") + " LIKE ? OR " +
+	foldSearchColumn("sgm.answer_label") + " LIKE ?)) OR " +
+	"EXISTS (SELECT 1 FROM market_tag_assignments sta " +
+	"JOIN market_tags st ON st.id = sta.tag_id AND st.deleted_at IS NULL " +
+	"WHERE sta.market_id = markets.id AND sta.deleted_at IS NULL AND (" +
+	foldSearchColumn("st.display_name") + " LIKE ? OR " +
+	foldSearchColumn("st.slug") + " LIKE ?)))"
+
+// applySearchTerm matches each word of the query against the market title and
+// description, its group title and answer label, and its tags (keywords).
 func applySearchTerm(dbQuery *gorm.DB, query string) *gorm.DB {
-	searchTerm := strings.ToLower(query)
-	searchPattern := "%" + searchTerm + "%"
-	return dbQuery.Where("(LOWER(markets.question_title) LIKE ? OR LOWER(markets.description) LIKE ?)", searchPattern, searchPattern)
+	for _, term := range searchTerms(query) {
+		pattern := "%" + term + "%"
+		dbQuery = dbQuery.Where(searchTermClause, pattern, pattern, pattern, pattern, pattern, pattern)
+	}
+	return dbQuery
 }
 
 func applyStatusFilter(dbQuery *gorm.DB, status string) *gorm.DB {

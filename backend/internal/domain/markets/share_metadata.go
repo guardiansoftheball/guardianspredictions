@@ -10,9 +10,9 @@ import (
 )
 
 const (
-	defaultShareSiteName       = "SocialPredict"
-	defaultShareDescription    = "Prediction markets for the social web"
-	defaultShareImagePath      = "/logo512.png"
+	defaultShareSiteName       = "Guardians Predictions"
+	defaultShareDescription    = "Mercados de predicción del fútbol argentino. Operá sobre los resultados de la Liga Profesional, la Copa Argentina y más."
+	defaultShareImagePath      = "/og/og-guardians.jpg"
 	maxShareTitleLength        = 120
 	maxShareDescriptionLength  = 220
 	shareMarketCanonicalPrefix = "/markets"
@@ -63,12 +63,25 @@ func (s *Service) GetShareMetadata(ctx context.Context, marketID int64, config S
 		siteName = defaultShareSiteName
 	}
 
-	marketTitle := truncateForShare(strings.TrimSpace(market.QuestionTitle), maxShareTitleLength)
+	rawTitle := strings.TrimSpace(market.QuestionTitle)
+	rawDescription := strings.TrimSpace(market.Description)
+	// A child of a grouped market ("Boca vs River - Draw") shares as its group
+	// ("Boca vs River"), since that is the page the link opens.
+	if group, groupErr := s.GetMarketGroupForMarket(ctx, market.ID); groupErr == nil && group != nil {
+		if title := strings.TrimSpace(group.QuestionTitle); title != "" {
+			rawTitle = title
+		}
+		if desc := strings.TrimSpace(group.Description); desc != "" {
+			rawDescription = desc
+		}
+	}
+
+	marketTitle := truncateForShare(rawTitle, maxShareTitleLength)
 	if marketTitle == "" {
 		marketTitle = "Prediction market"
 	}
 
-	description := truncateForShare(strings.TrimSpace(market.Description), maxShareDescriptionLength)
+	description := truncateForShare(rawDescription, maxShareDescriptionLength)
 	if description == "" {
 		description = truncateForShare(strings.TrimSpace(config.DefaultDescription), maxShareDescriptionLength)
 		if description == "" {

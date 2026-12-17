@@ -170,10 +170,13 @@
   "footer": {
     "faq": "Preguntas frecuentes",
     "info": "Informacion",
-    "terms": "Terminos y Condiciones",
-    "privacy": "Politica de Privacidad",
+    "terms": "Términos y condiciones",
+    "privacy": "Política de privacidad",
     "email": "Correo",
-    "followUs": "Seguinos en"
+    "followUs": "Seguinos en",
+    "platform": "Plataforma",
+    "legal": "Legal",
+    "contact": "Contacto"
   },
   "home": {
     "showMoreMarkets": "Ver mas mercados"
@@ -853,7 +856,7 @@
   },
   "faq": {
     "eyebrow": "Soporte",
-    "heading": "Preguntas Frecuentes",
+    "heading": "Preguntas frecuentes",
     "subtitle": "Encontrá respuestas a las preguntas más comunes sobre la plataforma.",
     "searchPlaceholder": "Buscar preguntas...",
     "noResults": "No se encontraron preguntas con tu búsqueda.",
@@ -864,7 +867,8 @@
     "q3": "¿Cómo se calculan los precios del mercado?",
     "a3": "Usamos el mecanismo de precios LMSR (Logarithmic Market Scoring Rule). Este market maker automático ajusta los precios según el volumen de apuestas en cada resultado, asegurando que siempre haya liquidez y que los precios reflejen la creencia colectiva de todos los participantes.",
     "q4": "¿Puedo crear mi propio mercado?",
-    "a4": "¡Sí! Si tu cuenta tiene los permisos necesarios, podés crear mercados haciendo click en \"Crear\" en el menú de navegación. Definí una pregunta clara, establecé los posibles resultados y envialo para revisión. Una vez aprobado, tu mercado estará activo."
+    "a4": "¡Sí! Si tu cuenta tiene los permisos necesarios, podés crear mercados haciendo click en \"Crear\" en el menú de navegación. Definí una pregunta clara, establecé los posibles resultados y envialo para revisión. Una vez aprobado, tu mercado estará activo.",
+    "clearSearch": "Borrar búsqueda"
   },
   "performance": {
     "totalPnl": "Ganancia / pérdida",
@@ -909,7 +913,9 @@
     "imageCopyFailed": "No se pudo copiar la imagen",
     "imageFailed": "No se pudo generar la imagen",
     "tradersCount_one": "{{count}} trader",
-    "tradersCount_other": "{{count}} traders"
+    "tradersCount_other": "{{count}} traders",
+    "yes": "Sí",
+    "no": "No"
   },
   "communityRules": {
     "rules": [

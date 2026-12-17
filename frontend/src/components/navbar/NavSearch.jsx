@@ -108,7 +108,7 @@ const NavSearch = ({ t }) => {
       </label>
 
       {showPanel && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-[120] overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#11161f] p-1.5 shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-[120] overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#0a1422] p-1.5 backdrop-blur-[14px] shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
           {results.length === 0 ? (
             <div className="px-3 py-4 text-center text-[13px] text-white/45">{t("nav.searchEmpty")}</div>
           ) : (

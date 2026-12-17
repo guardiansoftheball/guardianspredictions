@@ -11,16 +11,6 @@ import {
   TelegramSVG,
 } from "../../assets/components/SvgIcons";
 
-const LINK_COLUMNS = [
-  [
-    { labelKey: "footer.faq", to: "#" },
-  ],
-  [
-    { labelKey: "footer.terms", to: "#" },
-    { labelKey: "footer.privacy", to: "#" },
-  ],
-];
-
 const SOCIAL_LINKS = [
   { label: "X", Icon: XSVG, href: "https://x.com" },
   { label: "YouTube", Icon: YoutubeSVG, href: "https://youtube.com" },
@@ -30,45 +20,64 @@ const SOCIAL_LINKS = [
   { label: "Telegram", Icon: TelegramSVG, href: "https://telegram.org" },
 ];
 
-const linkStyle = "text-[#F1EFEF] hover:text-white transition-colors text-sm";
+const CONTACT_EMAIL = "info@guardianspredict.com";
+
+const LINK_COLUMNS = [
+  {
+    titleKey: "footer.platform",
+    links: [
+      { labelKey: "nav.markets", to: "/new-markets" },
+      { labelKey: "nav.stats", to: "/stats" },
+      { labelKey: "footer.faq", to: "/faq" },
+    ],
+  },
+  {
+    titleKey: "footer.legal",
+    links: [
+      { labelKey: "footer.terms", to: "/terms" },
+      { labelKey: "footer.privacy", to: "/privacy" },
+    ],
+  },
+];
+
+const linkStyle = "text-sm text-white/60 transition-colors hover:text-white";
+const headingStyle = "mb-4 text-xs font-medium uppercase tracking-widest text-white/40";
 
 const Footer = () => {
   const { t } = useTranslation();
   return (
-    <footer className="relative z-10 w-full bg-[#050811] border-t border-white/10">
-      <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-8 px-10 py-10 max-lg:px-6">
+    // Extra bottom padding on mobile so the fixed bottom nav doesn't cover the footer.
+    <footer className="relative z-10 w-full border-t border-white/10 bg-[#050811] pb-16 lg:pb-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-10 gap-y-10 px-6 py-12 lg:grid-cols-4 lg:px-10 lg:py-14">
         {/* Logo */}
-        <Link to="/" className="flex items-center shrink-0">
-          <img
-            src={logo}
-            alt="Guardians Predict"
-            className="h-9 object-contain"
-          />
-        </Link>
-
-        {/* Link columns */}
-        <div className="flex flex-wrap gap-x-16 gap-y-6">
-          {LINK_COLUMNS.map((column, i) => (
-            <div key={i} className="flex flex-col gap-3">
-              {column.map((link) => (
-                <Link key={link.labelKey} to={link.to} className={linkStyle}>
-                  {t(link.labelKey)}
-                </Link>
-              ))}
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-3">
-            <a href="mailto:info@guardianspredict.com" className={linkStyle}>
-              {t('footer.email')}
-            </a>
-          </div>
+        <div className="col-span-2 lg:col-span-1">
+          <Link to="/" className="inline-flex items-center">
+            <img src={logo} alt="Guardians Predict" className="h-9 object-contain" />
+          </Link>
         </div>
 
-        {/* Social links */}
-        <div className="flex flex-col gap-3">
-          <span className="text-[#F1EFEF] text-sm">{t('footer.followUs')}</span>
-          <div className="flex items-center gap-4">
+        {LINK_COLUMNS.map((column) => (
+          <nav key={column.titleKey} aria-label={t(column.titleKey)}>
+            <h2 className={headingStyle}>{t(column.titleKey)}</h2>
+            <ul className="space-y-3">
+              {column.links.map((link) => (
+                <li key={link.labelKey}>
+                  <Link to={link.to} className={linkStyle}>
+                    {t(link.labelKey)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        {/* Contact + social */}
+        <div className="col-span-2 lg:col-span-1">
+          <h2 className={headingStyle}>{t("footer.contact")}</h2>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={linkStyle}>
+            {CONTACT_EMAIL}
+          </a>
+          <div className="mt-5 flex flex-wrap items-center gap-5">
             {SOCIAL_LINKS.map(({ label, Icon, href }) => (
               <a
                 key={label}
@@ -76,9 +85,10 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="text-[#F1EFEF] hover:text-white transition-colors"
+                title={label}
+                className="text-white/50 transition-colors hover:text-white"
               >
-                <Icon />
+                <Icon width={18} height={18} />
               </a>
             ))}
           </div>

@@ -73,7 +73,7 @@ func LoadSecurityConfigFromEnv() (SecurityConfig, error) {
 		Share: ShareConfig{
 			PublicBaseURL:   publicBaseURL(),
 			DefaultImageURL: strings.TrimSpace(os.Getenv("SHARE_DEFAULT_IMAGE_URL")),
-			SiteName:        getRuntimeStringEnv("SHARE_SITE_NAME", "SocialPredict"),
+			SiteName:        getRuntimeStringEnv("SHARE_SITE_NAME", "Guardians Predictions"),
 		},
 		RateLimit: rateLimit,
 	}, nil

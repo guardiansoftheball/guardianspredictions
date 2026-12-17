@@ -9,7 +9,7 @@ import AppRoutes from './helpers/AppRoutes';
 import '../index.css';
 import Sidebar from './components/sidebar/Sidebar';
 
-const FULLSCREEN_ROUTES = ['/', '/new-home', '/new-markets', '/design-preview', '/create', '/stats', '/faq', '/changepassword'];
+const FULLSCREEN_ROUTES = ['/', '/new-home', '/new-markets', '/design-preview', '/create', '/stats', '/faq', '/terms', '/privacy', '/changepassword'];
 const FULLSCREEN_PREFIXES = ['/markets/', '/admin/markets/review', '/portfolio', '/users/', '/user/', '/newprofile', '/moderation/'];
 const KNOWN_NON_FULLSCREEN = ['/old', '/about', '/profile', '/polls', '/notifications', '/admin', '/style'];
 

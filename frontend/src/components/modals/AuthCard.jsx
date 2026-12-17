@@ -5,10 +5,10 @@ import ReactDOM from "react-dom";
 const AuthCard = ({ onClose, closeLabel = "Close", children }) =>
   ReactDOM.createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#618FC7]/10 backdrop-blur-md">
-      <div className="relative flex flex-col gap-5 w-[516px] max-w-[95vw] max-h-[95vh] overflow-y-auto rounded-[41px] border border-white/30 bg-white/20 px-8 sm:px-14 py-12 shadow-2xl backdrop-blur-xl">
+      <div className="relative flex flex-col gap-5 w-[516px] max-w-[95vw] max-h-[95vh] overflow-y-auto rounded-[28px] border border-white/30 bg-white/20 px-6 py-8 sm:rounded-[41px] sm:px-14 sm:py-12 shadow-2xl backdrop-blur-xl">
         <button
           onClick={onClose}
-          className="absolute right-6 top-5 opacity-70 hover:opacity-100 transition-opacity"
+          className="absolute right-5 top-5 opacity-70 hover:opacity-100 transition-opacity"
           aria-label={closeLabel}
         >
           <img src="/icons/icon-close.svg" alt={closeLabel} className="h-[18px] w-[18px]" />

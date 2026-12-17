@@ -15,6 +15,7 @@ import User from '../pages/user/User';
 import Style from '../pages/style/Style';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import CommentModerationPage from '../pages/moderation/CommentModerationPage';
+import LegalPage from '../pages/legal/LegalPage';
 import NotFound from '../pages/notfound/NotFound';
 import Faq from '../pages/faq/Faq';
 import DesignPreview from '../pages/designpreview/DesignPreview';
@@ -115,6 +116,12 @@ const AppRoutes = () => {
         ) : (
           <About />
         )}
+      </Route>
+      <Route exact path='/terms'>
+        <LegalPage doc='terms' />
+      </Route>
+      <Route exact path='/privacy'>
+        <LegalPage doc='privacy' />
       </Route>
       <Route exact path='/faq'>
         {isLoggedIn && mustChangePassword ? (

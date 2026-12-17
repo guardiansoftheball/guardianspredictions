@@ -195,7 +195,8 @@ const UserChip = ({
             zIndex: 100,
             borderRadius: "14px",
             border: "1px solid rgba(255,255,255,0.08)",
-            background: "#11161f",
+            background: "#0a1422",
+            backdropFilter: "blur(14px)",
             boxShadow: "0 18px 48px rgba(0,0,0,0.55)",
             padding: "6px",
           }}

@@ -1,11 +1,12 @@
-import React, { useRef, useCallback, useMemo } from "react";
-import { Copy, Link as LinkIcon, User, X } from "lucide-react";
+import React, { useRef, useCallback } from "react";
+import { Copy, Link as LinkIcon, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../hooks/useToast";
 import { FONT, FONT_HEAD, COLOR } from "../../../styles/darkTokens";
 import logoSrc from "../../../assets/logo/logo.png";
 import { formatMoney } from "../../../helpers/currency";
+import { getFlag } from "../../../helpers/countryFlags";
 
 const OPTION_COLORS = [
   "#BAD659", "#fb5b6b", "#6b7f96", "#a78bfa", "#f6ad55", "#4fd1c5",
@@ -41,265 +42,51 @@ function getAnswerProb(answer) {
   return 0.5;
 }
 
-// ─── Static mini chart (no interactivity) ─────────────────────────────────────
-function MiniChart({ answers }) {
-  const W = 400, H = 140, TOP = 8, BOT = 125, PAD_R = 5;
-
-  const now = Date.now();
-  const windowMs = 60 * 60_000; // 1 hour window
-  const winStart = now - windowMs;
-
-  const seriesData = useMemo(() =>
-    answers.map((a) => {
-      const raw = Array.isArray(a.probabilityChanges)
-        ? a.probabilityChanges
-        : Array.isArray(a.summary?.probabilityChanges)
-          ? a.summary.probabilityChanges
-          : [];
-      const changes = raw
-        .map((c) => ({
-          t: new Date(c.timestamp || c.Timestamp).getTime(),
-          p: Number(c.probability ?? c.Probability),
-        }))
-        .filter((c) => Number.isFinite(c.t) && Number.isFinite(c.p))
-        .sort((a, b) => a.t - b.t);
-      const curP = getAnswerProb(a);
-      const before = changes.filter((c) => c.t < winStart);
-      const within = changes.filter((c) => c.t >= winStart && c.t < now);
-      const anchorP = before.length
-        ? before[before.length - 1].p
-        : within.length ? within[0].p : curP;
-      return [{ t: winStart, p: anchorP }, ...within, { t: now, p: curP }];
-    }),
-  [answers, winStart, now]);
-
-  // Dynamic Y range
-  const allProbs = seriesData.flat().map((c) => c.p).filter(Number.isFinite);
-  const dataMin = allProbs.length ? Math.min(...allProbs) : 0;
-  const dataMax = allProbs.length ? Math.max(...allProbs) : 1;
-  const pad5 = Math.max(0.05, (dataMax - dataMin) * 0.25);
-  const yMin = Math.max(0, dataMin - pad5);
-  const yMax = Math.min(1, dataMax + pad5);
-  const yrng = yMax - yMin || 1;
-  const yOf = (p) => BOT - ((p - yMin) / yrng) * (BOT - TOP);
-  const xOf = (t) => ((t - winStart) / windowMs) * (W - PAD_R);
-
-  const ptsToD = (pts) => {
-    if (pts.length < 2) return "";
-    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++)
-      d += ` H${pts[i][0].toFixed(1)} V${pts[i][1].toFixed(1)}`;
-    return d;
-  };
-
-  const paths = seriesData.map((series) => {
-    const pts = series.map((c) => [xOf(c.t), yOf(c.p)]);
-    return { d: ptsToD(pts), last: pts[pts.length - 1] };
-  });
-
-  // Y-axis ticks
-  const yTicks = [yMax, yMin + yrng * 0.5, yMin];
-
-  // Collision avoidance for labels
-  const lastProbs = seriesData.map((s) => s[s.length - 1]?.p ?? 0.5);
-  const rawTops = paths.map((p) => {
-    if (!p.last) return 50;
-    return (p.last[1] / H) * 100;
-  });
-  // Simple collision avoidance: push labels apart if too close
-  const LABEL_H = 18; // approx label height as % of container
-  const labelTops = [...rawTops];
-  const sorted = labelTops.map((t, i) => ({ t, i })).sort((a, b) => a.t - b.t);
-  for (let k = 1; k < sorted.length; k++) {
-    const gap = sorted[k].t - sorted[k - 1].t;
-    if (gap < LABEL_H) {
-      const push = (LABEL_H - gap) / 2;
-      sorted[k - 1].t -= push;
-      sorted[k].t += push;
-    }
-  }
-  sorted.forEach(({ t, i }) => { labelTops[i] = t; });
-
-  const CHART_H = 140; // px height of the SVG
-  const labelPx = lastProbs.map((p) => {
-    const svgY = yOf(p);
-    return (svgY / H) * CHART_H;
-  });
-  // Collision avoidance in px — each label is ~14px tall
-  const LBL_H_PX = 32;
-  const sortedLbl = labelPx.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
-  // Multiple passes to resolve all overlaps (handles 3+ labels at similar Y)
-  for (let pass = 0; pass < 5; pass++) {
-    let moved = false;
-    for (let k = 1; k < sortedLbl.length; k++) {
-      if (sortedLbl[k].y - sortedLbl[k - 1].y < LBL_H_PX) {
-        const mid = (sortedLbl[k].y + sortedLbl[k - 1].y) / 2;
-        sortedLbl[k - 1].y = mid - LBL_H_PX / 2;
-        sortedLbl[k].y = mid + LBL_H_PX / 2;
-        moved = true;
-      }
-    }
-    if (!moved) break;
-  }
-  const resolvedY = new Array(answers.length);
-  sortedLbl.forEach(({ y, i }) => { resolvedY[i] = Math.max(0, Math.min(CHART_H - 12, y - 18)); });
-
-  return (
-    <div style={{ display: "flex", gap: "0", pointerEvents: "none" }}>
-      {/* SVG chart */}
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        style={{ flex: 1, minWidth: 0, height: `${CHART_H}px`, display: "block", shapeRendering: "geometricPrecision" }}
-      >
-        {/* Grid lines */}
-        {[TOP, (TOP + BOT) / 2, BOT].map((y) => (
-          <line key={y} x1="0" y1={y} x2={W} y2={y} stroke="rgba(255,255,255,0.12)" strokeDasharray="3 3" />
-        ))}
-        {/* Lines */}
-        {paths.map((p, i) => {
-          const color = getColor(i, answers.length);
-          return (
-            <g key={i}>
-              <path d={p.d} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
-              {p.last && <circle cx={p.last[0]} cy={p.last[1]} r="3.5" fill={color} />}
-            </g>
-          );
-        })}
-      </svg>
-      {/* Right column: labels stacked, positioned to match line endpoints */}
-      <div style={{ position: "relative", width: "80px", flexShrink: 0, height: `${CHART_H}px` }}>
-        {answers.map((a, i) => {
-          const color = getColor(i, answers.length);
-          const pctVal = Math.round(lastProbs[i] * 100);
-          const name = a.answerLabel.length > 10 ? a.answerLabel.slice(0, 9) + "…" : a.answerLabel;
-          return (
-            <div
-              key={i}
-              style={{
-                position: "absolute",
-                left: "6px",
-                top: `${resolvedY[i]}px`,
-              }}
-            >
-              <div style={{ font: `600 8.5px ${FONT}`, color, lineHeight: "1.1", whiteSpace: "nowrap" }}>
-                {name}
-              </div>
-              <div style={{ font: `800 11px ${FONT_HEAD}`, color, lineHeight: "1.1" }}>
-                {pctVal}%
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ─── Static mini chart for binary (Yes/No) markets ───────────────────────────
-function BinaryMiniChart({ probabilityChanges, currentProbability }) {
-  const W = 400, H = 140, TOP = 8, BOT = 125, PAD_R = 5;
-  const now = Date.now();
-  const windowMs = 60 * 60_000; // 1 hour window
-  const winStart = now - windowMs;
-
-  const raw = Array.isArray(probabilityChanges) ? probabilityChanges : [];
-  const changes = raw
+function getChanges(source) {
+  const raw = Array.isArray(source?.probabilityChanges)
+    ? source.probabilityChanges
+    : Array.isArray(source?.summary?.probabilityChanges)
+      ? source.summary.probabilityChanges
+      : Array.isArray(source) ? source : [];
+  return raw
     .map((c) => ({
       t: new Date(c.timestamp || c.Timestamp).getTime(),
       p: Number(c.probability ?? c.Probability),
     }))
     .filter((c) => Number.isFinite(c.t) && Number.isFinite(c.p))
-    .sort((a, b) => a.t - b.t);
+    .sort((x, y) => x.t - y.t);
+}
 
-  const curP = currentProbability ?? 0.5;
-  const before = changes.filter((c) => c.t < winStart);
-  const within = changes.filter((c) => c.t >= winStart && c.t < now);
-  const anchorP = before.length ? before[before.length - 1].p : within.length ? within[0].p : curP;
-  const series = [{ t: winStart, p: anchorP }, ...within, { t: now, p: curP }];
+// "San Lorenzo vs Huracán" -> both crests, only when both teams are known.
+function getMatchCrests(title) {
+  const parts = String(title || "").split(/\s+vs\.?\s+/i);
+  if (parts.length !== 2) return null;
+  const home = getFlag(parts[0].trim());
+  const away = getFlag(parts[1].trim());
+  return home && away ? [home, away] : null;
+}
 
-  // Include both Yes and No (inverted) probabilities in Y range
-  const allProbs = series.flatMap((c) => [c.p, 1 - c.p]);
-  const dataMin = Math.min(...allProbs);
-  const dataMax = Math.max(...allProbs);
-  const pad5 = Math.max(0.02, (dataMax - dataMin) * 0.1);
-  const yMin = Math.max(0, dataMin - pad5);
-  const yMax = Math.min(1, dataMax + pad5);
-  const yrng = yMax - yMin || 1;
-  const yOf = (p) => BOT - ((p - yMin) / yrng) * (BOT - TOP);
-  const xOf = (t) => ((t - winStart) / windowMs) * (W - PAD_R);
-
-  const pts = series.map((c) => [xOf(c.t), yOf(c.p)]);
-  let d = "";
-  if (pts.length >= 2) {
-    d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++)
-      d += ` H${pts[i][0].toFixed(1)} V${pts[i][1].toFixed(1)}`;
-  }
-  const last = pts[pts.length - 1];
-  const yesPct = Math.round(curP * 100);
-  const noPct = 100 - yesPct;
-
-  const CHART_H = 140;
-  const yesY = (yOf(curP) / H) * CHART_H;
-  const noY = (yOf(1 - curP) / H) * CHART_H;
-
-  // Collision avoidance for Yes/No labels
-  const LBL_H_PX = 32;
-  let yesLblY = yesY - 18;
-  let noLblY = noY - 18;
-  if (Math.abs(yesLblY - noLblY) < LBL_H_PX) {
-    const mid = (yesLblY + noLblY) / 2;
-    if (yesLblY <= noLblY) {
-      yesLblY = mid - LBL_H_PX / 2;
-      noLblY = mid + LBL_H_PX / 2;
-    } else {
-      noLblY = mid - LBL_H_PX / 2;
-      yesLblY = mid + LBL_H_PX / 2;
-    }
-  }
-  yesLblY = Math.max(0, Math.min(CHART_H - 12, yesLblY));
-  noLblY = Math.max(0, Math.min(CHART_H - 12, noLblY));
-
-  // No line: derive from Yes line (inverted probability)
-  const noPts = series.map((c) => [xOf(c.t), yOf(1 - c.p)]);
-  let noD = "";
-  if (noPts.length >= 2) {
-    noD = `M${noPts[0][0].toFixed(1)},${noPts[0][1].toFixed(1)}`;
-    for (let i = 1; i < noPts.length; i++)
-      noD += ` H${noPts[i][0].toFixed(1)} V${noPts[i][1].toFixed(1)}`;
-  }
-  const noLast = noPts[noPts.length - 1];
-
+// One thin line: the leading option's history, like a price ticker.
+function Sparkline({ changes, current }) {
+  const W = 400, H = 90, PAD = 6;
+  const pts = changes.length ? [...changes.map((c) => c.p), current] : [current, current];
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const span = Math.max(max - min, 0.08);
+  const mid = (max + min) / 2;
+  const lo = mid - span / 2 - span * 0.15;
+  const hi = mid + span / 2 + span * 0.15;
+  const coords = pts.map((p, i) => [
+    (i / (pts.length - 1)) * (W - PAD * 2) + PAD,
+    H - PAD - ((p - lo) / (hi - lo)) * (H - PAD * 2),
+  ]);
+  const d = coords.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const [lx, ly] = coords[coords.length - 1];
   return (
-    <div style={{ display: "flex", gap: "0", pointerEvents: "none" }}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        style={{ flex: 1, minWidth: 0, height: `${CHART_H}px`, display: "block", shapeRendering: "geometricPrecision" }}
-      >
-        {[TOP, (TOP + BOT) / 2, BOT].map((y) => (
-          <line key={y} x1="0" y1={y} x2={W} y2={y} stroke="rgba(255,255,255,0.12)" strokeDasharray="3 3" />
-        ))}
-        {/* Yes line */}
-        <path d={d} fill="none" stroke={OPTION_COLORS[0]} strokeWidth="2.5" strokeLinejoin="round" />
-        {last && <circle cx={last[0]} cy={last[1]} r="3.5" fill={OPTION_COLORS[0]} />}
-        {/* No line */}
-        <path d={noD} fill="none" stroke={OPTION_COLORS[1]} strokeWidth="2.5" strokeLinejoin="round" />
-        {noLast && <circle cx={noLast[0]} cy={noLast[1]} r="3.5" fill={OPTION_COLORS[1]} />}
-      </svg>
-      {/* Right column: labels */}
-      <div style={{ position: "relative", width: "60px", flexShrink: 0, height: `${CHART_H}px` }}>
-        <div style={{ position: "absolute", left: "6px", top: `${yesLblY}px` }}>
-          <div style={{ font: `600 8.5px ${FONT}`, color: OPTION_COLORS[0], lineHeight: "1.1", whiteSpace: "nowrap" }}>Yes</div>
-          <div style={{ font: `800 11px ${FONT_HEAD}`, color: OPTION_COLORS[0], lineHeight: "1.1" }}>{yesPct}%</div>
-        </div>
-        <div style={{ position: "absolute", left: "6px", top: `${noLblY}px` }}>
-          <div style={{ font: `600 8.5px ${FONT}`, color: OPTION_COLORS[1], lineHeight: "1.1", whiteSpace: "nowrap" }}>No</div>
-          <div style={{ font: `800 11px ${FONT_HEAD}`, color: OPTION_COLORS[1], lineHeight: "1.1" }}>{noPct}%</div>
-        </div>
-      </div>
-    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }}>
+      <path d={d} fill="none" stroke="#9CC9F1" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={lx} cy={ly} r="3.5" fill="#9CC9F1" />
+    </svg>
   );
 }
 
@@ -337,11 +124,62 @@ export default function ShareModal({
     if (!el) return;
     try {
       const { default: html2canvas } = await import("html2canvas");
-      const canvas = await html2canvas(el, {
-        backgroundColor: "#0b1120",
-        scale: 2,
+      const card = await html2canvas(el, {
+        backgroundColor: "#050811",
+        scale: 3,
         useCORS: true,
+        // The clone restarts the modal's entrance animation (scale + translate),
+        // which shifts everything down and crops the bottom of the card.
+        onclone: (doc) => {
+          doc.querySelectorAll(".share-modal-panel").forEach((node) => {
+            node.style.animation = "none";
+            node.style.transform = "none";
+          });
+          // html2canvas places single-line text a few px low inside the pills.
+          // Swap each label for an SVG <text> centered on both axes instead.
+          doc.querySelectorAll(".share-pill").forEach((node) => {
+            const label = node.textContent;
+            const { width, height } = node.getBoundingClientRect();
+            const color = node.style.color;
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = doc.createElementNS(svgNS, "svg");
+            svg.setAttribute("width", String(width));
+            svg.setAttribute("height", String(height));
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+            const text = doc.createElementNS(svgNS, "text");
+            text.setAttribute("x", String(width / 2));
+            text.setAttribute("y", String(height / 2));
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("dominant-baseline", "central");
+            text.setAttribute("fill", color);
+            text.setAttribute("font-family", FONT);
+            text.setAttribute("font-size", "12.5");
+            text.setAttribute("font-weight", "600");
+            text.textContent = label;
+            svg.appendChild(text);
+            node.textContent = "";
+            node.style.padding = "0";
+            node.style.lineHeight = "0";
+            node.appendChild(svg);
+          });
+        },
       });
+      // Center the card on a 16:9 canvas so X/WhatsApp previews don't crop it.
+      const canvas = document.createElement("canvas");
+      canvas.width = 1920;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#050811";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const margin = 0.07;
+      const fit = Math.min(
+        (canvas.width * (1 - margin * 2)) / card.width,
+        (canvas.height * (1 - margin * 2)) / card.height,
+      );
+      const w = card.width * fit;
+      const h = card.height * fit;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(card, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       canvas.toBlob(async (blob) => {
         if (!blob) { toast.error(t('share.imageFailed')); return; }
         try {
@@ -371,11 +209,22 @@ export default function ShareModal({
 
   if (!open) return null;
 
-  // For binary markets
+  const crests = getMatchCrests(title);
   const isBinary = answers.length === 0 && currentProbability != null;
-  const pct = isBinary ? Math.round(currentProbability * 100) : null;
-  const hasMultiChart = answers.length > 0;
-  const hasBinaryChart = isBinary && (Array.isArray(probabilityChanges) && probabilityChanges.length > 0 || currentProbability != null);
+  const options = isBinary
+    ? [
+        { label: t('share.yes'), pct: Math.round(currentProbability * 100), color: OPTION_COLORS[0] },
+        { label: t('share.no'), pct: 100 - Math.round(currentProbability * 100), color: OPTION_COLORS[1] },
+      ]
+    : answers.map((a, i) => ({
+        label: a.answerLabel,
+        pct: Math.round((a.probability ?? getAnswerProb(a)) * 100),
+        color: getColor(i, answers.length),
+        changes: getChanges(a),
+      }));
+  const leader = isBinary
+    ? { ...options[0], changes: getChanges(probabilityChanges) }
+    : options.reduce((best, o) => (!best || o.pct > best.pct ? o : best), null);
 
   return createPortal(
     <div
@@ -396,6 +245,7 @@ export default function ShareModal({
           overflow: "hidden",
           animation: "shareModalIn .2s ease-out",
         }}
+        className="share-modal-panel"
       >
         {/* Header */}
         <div style={{
@@ -434,128 +284,64 @@ export default function ShareModal({
               borderRadius: "16px",
               overflow: "hidden",
               border: "1px solid rgba(255,255,255,0.08)",
-              background: "#0b1120",
+              background: "radial-gradient(ellipse at 60% -30%, rgba(97,143,199,0.22), transparent 60%), #050811",
             }}
           >
-            {/* Left side — market info + chart */}
-            <div style={{
-              flex: 1,
-              padding: "20px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              minWidth: 0,
+            {/* Left — crests (or logo) */}
+            <div className="share-side" style={{
+              width: "150px", flexShrink: 0, background: "#0f1726",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              gap: "8px", padding: "18px 12px",
             }}>
-              {/* Logo */}
-              <div className="share-card-logo" style={{ display: "none", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-                <img
-                  src={logoSrc}
-                  alt="GP"
-                  style={{ width: "24px", height: "24px", borderRadius: "5px", objectFit: "contain" }}
-                  crossOrigin="anonymous"
-                />
-                <span style={{
-                  font: `700 11px ${FONT_HEAD}`,
-                  color: COLOR.text,
-                  letterSpacing: "0.02em",
-                }}>
-                  Guardians Predictions
+              {crests ? (
+                <>
+                  <img src={crests[0]} alt="" crossOrigin="anonymous" style={{ width: "84px", height: "84px", objectFit: "contain" }} />
+                  <span style={{ font: `800 17px ${FONT_HEAD}`, color: COLOR.text, letterSpacing: "0.06em" }}>vs</span>
+                  <img src={crests[1]} alt="" crossOrigin="anonymous" style={{ width: "84px", height: "84px", objectFit: "contain" }} />
+                </>
+              ) : (
+                <img src={logoSrc} alt="Guardians Predictions" crossOrigin="anonymous" style={{ width: "100%", height: "auto", objectFit: "contain" }} />
+              )}
+            </div>
+
+            {/* Right — market */}
+            <div style={{ flex: 1, minWidth: 0, padding: "18px 20px", display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
+                <span style={{ font: `500 11px ${FONT}`, color: COLOR.muted2 }}>
+                  {totalVolume > 0 ? `Vol. ${formatMoney(totalVolume)}` : closesLabel || ""}
                 </span>
+                {crests && (
+                  <img src={logoSrc} alt="Guardians Predictions" crossOrigin="anonymous" style={{ height: "18px", width: "auto", opacity: 0.85 }} />
+                )}
               </div>
 
-              {/* Title */}
               <h3 className="share-card-title" style={{
-                margin: "0 0 12px",
-                font: `700 ${answers.length > 3 ? "13px" : "15px"}/1.35 ${FONT_HEAD}`,
-                color: COLOR.text,
-                wordBreak: "break-word",
+                margin: 0, font: `700 19px/1.25 ${FONT_HEAD}`, color: COLOR.text, overflowWrap: "anywhere",
               }}>
                 {title}
               </h3>
 
-              {/* Probabilities */}
-              {isBinary ? (
-                <div className="share-card-options" style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-                  <ProbBadge label="Yes" pct={pct} color={OPTION_COLORS[0]} />
-                  <ProbBadge label="No" pct={100 - pct} color={OPTION_COLORS[1]} />
-                </div>
-              ) : answers.length > 0 ? (
-                <div className="share-card-options" style={{
-                  display: "flex", flexWrap: "wrap", gap: "6px",
-                  marginBottom: "12px",
-                }}>
-                  {answers.map((a, i) => (
-                    <ProbBadge
-                      key={i}
-                      label={a.answerLabel}
-                      pct={Math.round((a.probability ?? getAnswerProb(a)) * 100)}
-                      color={getColor(i, answers.length)}
-                    />
-                  ))}
-                </div>
-              ) : null}
-
-              {/* Mini chart */}
-              {hasMultiChart && (
-                <div style={{ marginBottom: "12px" }}>
-                  <MiniChart answers={answers} />
-                </div>
-              )}
-              {hasBinaryChart && (
-                <div style={{ marginBottom: "12px" }}>
-                  <BinaryMiniChart probabilityChanges={probabilityChanges} currentProbability={currentProbability} />
+              {leader && (
+                <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+                  <span style={{ font: `800 22px ${FONT_HEAD}`, color: COLOR.text }}>{leader.pct}%</span>
+                  <span style={{ font: `500 13px ${FONT}`, color: COLOR.muted }}>{leader.label}</span>
                 </div>
               )}
 
-              {/* Stats row */}
-              <div className="share-card-stats" style={{
-                display: "flex", gap: "12px", flexWrap: "wrap",
-                font: `500 10.5px ${FONT}`,
-                color: COLOR.muted2,
-              }}>
-                {numUsers > 0 && (
-                  <span style={{ display: "flex", alignItems: "center", gap: "3px" }}>
-                    <User size={11} />
-                    {t('share.tradersCount', { count: numUsers })}
-                  </span>
-                )}
-                {totalVolume > 0 && (
-                  <span>{formatMoney(totalVolume, { decimals: 2 })}</span>
-                )}
-                {closesLabel && (
-                  <span>{closesLabel}</span>
-                )}
+              {leader && <Sparkline changes={leader.changes} current={leader.pct / 100} />}
+
+              <div className="share-card-options" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                {options.map((o) => (
+                  <div key={o.label} className="share-pill" style={{
+                    flex: "1 1 0", minWidth: "fit-content", whiteSpace: "nowrap",
+                    textAlign: "center", height: "32px", lineHeight: "32px",
+                    padding: "0 10px", borderRadius: "10px",
+                    background: `${o.color}1f`, color: o.color, fontFamily: FONT, fontSize: "12.5px", fontWeight: 600,
+                  }}>
+                    {`${o.label} ${o.pct}%`}
+                  </div>
+                ))}
               </div>
-            </div>
-
-            {/* Right side — branding panel */}
-            <div className="share-branding" style={{
-              width: "220px",
-              flexShrink: 0,
-              background: "#111827",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "24px 18px",
-              position: "relative",
-              overflow: "hidden",
-            }}>
-              {/* Glow */}
-              <div className="share-branding-glow" style={{
-                position: "absolute",
-                width: "200px", height: "200px",
-                background: "none",
-                top: "50%", left: "50%",
-                transform: "translate(-50%, -50%)",
-                pointerEvents: "none",
-              }} />
-              <img
-                src={logoSrc}
-                alt="Guardians Predictions"
-                style={{ width: "85%", height: "auto", borderRadius: "0", marginBottom: "0", position: "relative", objectFit: "contain" }}
-                crossOrigin="anonymous"
-              />
             </div>
           </div>
         </div>
@@ -592,63 +378,15 @@ export default function ShareModal({
           .share-modal-body {
             padding: 14px !important;
           }
-          .share-card {
-            flex-direction: column-reverse !important;
+          .share-side {
+            width: 110px !important;
           }
-          .share-card-logo img {
-            width: 32px !important;
-            height: 32px !important;
-            border-radius: 7px !important;
-          }
-          .share-card-logo span {
-            font-size: 14px !important;
+          .share-side img {
+            width: 64px !important;
+            height: 64px !important;
           }
           .share-card-title {
-            font-size: 18px !important;
-            line-height: 1.3 !important;
-            text-align: center !important;
-          }
-          .share-card-stats {
-            font-size: 12px !important;
-            justify-content: center !important;
-            gap: 18px !important;
-          }
-          .share-card-stats svg {
-            width: 13px !important;
-            height: 13px !important;
-          }
-          .share-card-options {
-            gap: 10px !important;
-            justify-content: center !important;
-          }
-          .share-card-options > div {
-            padding: 6px 12px !important;
-          }
-          .share-card-options span:first-child {
-            font-size: 13px !important;
-          }
-          .share-card-options span:last-child {
-            font-size: 14px !important;
-          }
-          .share-branding {
-            width: 100% !important;
-            padding: 16px !important;
-            background: transparent !important;
-          }
-          .share-branding img {
-            width: 50% !important;
-            height: auto !important;
-            margin-bottom: 0 !important;
-            border-radius: 16px !important;
-          }
-          .share-branding-text,
-          .share-branding-glow,
-          .share-card-logo {
-            display: none !important;
-          }
-          .share-branding > div {
-            width: auto !important;
-            height: auto !important;
+            font-size: 16px !important;
           }
           .share-actions {
             flex-wrap: wrap !important;
@@ -664,25 +402,6 @@ export default function ShareModal({
       `}</style>
     </div>,
     document.body,
-  );
-}
-
-function ProbBadge({ label, pct, color }) {
-  return (
-    <div style={{
-      display: "flex", alignItems: "center", gap: "5px",
-      background: `${color}15`,
-      border: `1px solid ${color}35`,
-      borderRadius: "8px",
-      padding: "4px 8px",
-    }}>
-      <span style={{ font: `700 11px ${FONT}`, color }}>
-        {label}
-      </span>
-      <span style={{ font: `800 12px ${FONT_HEAD}`, color }}>
-        {pct}%
-      </span>
-    </div>
   );
 }
 
