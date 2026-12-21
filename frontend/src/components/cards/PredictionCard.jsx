@@ -1,6 +1,7 @@
 import React from "react";
 import BookmarkButton from "./BookmarkButton";
 import LivePct from "./LivePct";
+import { displayAnswerLabel } from "../../helpers/answerLabels";
 
 const PredictionCard = ({
   teamLogo,
@@ -65,7 +66,7 @@ const PredictionCard = ({
             .map((opt, i) => (
               <PredictionRow
                 key={i}
-                label={opt.label}
+                label={displayAnswerLabel(opt.label)}
                 pct={opt.pct}
                 onYes={onYes}
                 onNo={onNo}
@@ -78,7 +79,9 @@ const PredictionCard = ({
           <span className="text-white font-['Roboto',sans-serif] font-light text-[clamp(15px,4vw,18px)] tracking-[0.4px]">
             {poolAmount}
           </span>
-          <BookmarkButton marketId={marketId} strokeWidth={1.25} />
+          <div className="flex items-center gap-3">
+            <BookmarkButton marketId={marketId} strokeWidth={1.25} />
+          </div>
         </div>
       </div>
     </div>

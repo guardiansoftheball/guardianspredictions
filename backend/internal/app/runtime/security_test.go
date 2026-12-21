@@ -58,8 +58,8 @@ func TestLoadSecurityConfigFromEnvOwnsDefaults(t *testing.T) {
 	if got := float64(config.RateLimit.GeneralRate); got != 1 {
 		t.Fatalf("general rate = %v, want 1", got)
 	}
-	if config.RateLimit.GeneralBurst != 10 {
-		t.Fatalf("general burst = %d, want 10", config.RateLimit.GeneralBurst)
+	if config.RateLimit.GeneralBurst != 60 {
+		t.Fatalf("general burst = %d, want 60", config.RateLimit.GeneralBurst)
 	}
 	if config.RateLimit.CleanupInterval != 5*time.Minute {
 		t.Fatalf("cleanup interval = %v, want 5m", config.RateLimit.CleanupInterval)

@@ -1,3 +1,5 @@
+import { displayAnswerLabel } from './answerLabels';
+
 const toNumber = (value, fallback = 0) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -19,7 +21,7 @@ const normalizeResolution = (value) => String(value || '').trim().toUpperCase();
 
 const childResolutionFromMarket = (market = {}) => ({
   marketId: market.id || market.marketId,
-  answerLabel: market.marketGroup?.answerLabel || market.questionTitle || `Market #${market.id || market.marketId}`,
+  answerLabel: displayAnswerLabel(market.marketGroup?.answerLabel) || market.questionTitle || `Market #${market.id || market.marketId}`,
   isResolved: Boolean(market.isResolved),
   resolutionResult: normalizeResolution(market.resolutionResult),
 });

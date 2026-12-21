@@ -3,6 +3,7 @@ import { Link, Redirect, useParams } from 'react-router-dom';
 import LoadingSpinner from '../../components/loaders/LoadingSpinner';
 import MarketTagChips from '../../components/markets/MarketTagChips';
 import { getMarketGroupDetails } from '../../api/marketsApi';
+import { displayAnswerLabel } from '../../helpers/answerLabels';
 
 const formatPercent = (value) => {
   const numeric = Number(value);
@@ -30,7 +31,7 @@ const MarketGroupAnswerCard = ({ answer }) => {
             Answer Option
           </p>
           <h2 className='mt-1 text-xl font-bold text-white'>
-            {answer.answerLabel}
+            {displayAnswerLabel(answer.answerLabel)}
           </h2>
           <p className='mt-2 text-sm text-gray-400'>
             Child Market #{answer.marketId}

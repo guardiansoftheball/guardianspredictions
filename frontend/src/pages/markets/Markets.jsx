@@ -8,6 +8,7 @@ import SearchResultsTable from '../../components/tables/SearchResultsTable';
 import { marketTagChipClassFor } from '../../components/markets/MarketTagChips';
 import { apiRequest } from '../../api/httpClient';
 import { listMarketTags } from '../../api/marketTagsApi';
+import { displayAnswerLabel } from '../../helpers/answerLabels';
 
 const defaultDiscoveryLayout = {
     title: 'Markets',
@@ -153,7 +154,7 @@ const chartSamplesFromDetails = (details) => {
 };
 
 const answerLabel = (answer, index) => (
-    answer?.answerLabel || answer?.market?.market?.marketGroup?.answerLabel || `Answer ${index + 1}`
+    displayAnswerLabel(answer?.answerLabel || answer?.market?.market?.marketGroup?.answerLabel) || `Answer ${index + 1}`
 );
 
 const currentProbabilityFromAnswer = (answer) => {

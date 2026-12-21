@@ -2,6 +2,8 @@ import React from "react";
 import BookmarkButton from "./BookmarkButton";
 import LivePct from "./LivePct";
 import CardButton from "./CardButton";
+import { displayAnswerLabel } from "../../helpers/answerLabels";
+import MatchStatus from "./MatchStatus";
 
 // Short code for the bet buttons, so long club names fit: one word → first
 // 3 letters ("Vélez" → VEL), several words → initials ("San Lorenzo" → SL).
@@ -26,6 +28,7 @@ const MatchCard = ({
   onAway,
   transparent = false,
   marketId,
+  closesAt,
 }) => {
   const [hovered, setHovered] = React.useState(false);
   return (
@@ -61,7 +64,7 @@ const MatchCard = ({
             onClick={onHome}
           />
           <CardButton
-            label="Draw"
+            label={displayAnswerLabel("draw")}
             color="#b4d1ed"
             variant="yes"
             pct={draw.pct}
@@ -81,7 +84,10 @@ const MatchCard = ({
           <span className="text-white font-['Roboto',sans-serif] font-light text-[clamp(15px,4vw,18px)] tracking-[0.4px]">
             {poolAmount}
           </span>
-          <BookmarkButton marketId={marketId} />
+          <div className="flex items-center gap-3">
+            <MatchStatus closesAt={closesAt} />
+            <BookmarkButton marketId={marketId} />
+          </div>
         </div>
       </div>
     </div>

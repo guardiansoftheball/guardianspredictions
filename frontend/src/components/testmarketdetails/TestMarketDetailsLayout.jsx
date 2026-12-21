@@ -28,6 +28,9 @@ import ActivityTabs from "../tabs/ActivityTabs";
 import ResolveModalButton from "../modals/resolution/ResolveModalDark";
 import ResolutionAlert from "../resolutions/ResolutionAlert";
 import { stewardUsernameFor } from "../markets/StewardTag";
+import { displayAnswerLabel } from "../../helpers/answerLabels";
+import { matchClock } from "../../helpers/matchClock";
+import { demoKickoffFor, demoShownStartFor } from "../../helpers/demoLiveMatch";
 import formatResolutionDate from "../../helpers/formatResolutionDate";
 import { FONT, FONT_HEAD, COLOR, DETAIL_MAX_WIDTH } from "../../styles/darkTokens";
 import { getMarketGroupDetails } from "../../api/marketsApi";
@@ -508,7 +511,7 @@ const MultiAllTooltip = ({ active, payload, label, answers, timeFilter }) => {
                 maxWidth: "110px",
               }}
             >
-              {a.answerLabel}
+              {displayAnswerLabel(a.answerLabel)}
             </span>
             <span
               style={{
@@ -758,7 +761,7 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
   const labelH = 52;
   const endItems = answers.map((a, i) => ({
     idx: i,
-    label: a.answerLabel.length > 16 ? a.answerLabel.slice(0, 15) + "…" : a.answerLabel,
+    label: displayAnswerLabel(a.answerLabel).length > 16 ? displayAnswerLabel(a.answerLabel).slice(0, 15) + "…" : displayAnswerLabel(a.answerLabel),
     prob: lastProbs[i],
     y: yOf(lastProbs[i]),
     theme: getOptionTheme(i, answers.length),
@@ -969,7 +972,7 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
             // Collision avoidance
             const items = answers.map((a, i) => ({
               idx: i, y: yPositions[i],
-              label: a.answerLabel.length > 16 ? a.answerLabel.slice(0, 15) + "…" : a.answerLabel,
+              label: displayAnswerLabel(a.answerLabel).length > 16 ? displayAnswerLabel(a.answerLabel).slice(0, 15) + "…" : displayAnswerLabel(a.answerLabel),
               theme: getOptionTheme(i, answers.length),
             }));
             const sorted = [...items].sort((a, b) => a.y - b.y);
@@ -1326,7 +1329,7 @@ function MultiChoiceTradePanel({
   // Answer objects are replaced on every live poll; effects key off the id so
   // a poll alone doesn't reset what the user typed.
   const selectedMarketId = selectedAnswer?.marketId;
-  const optionSuffix = binary ? "" : ` — ${selectedAnswer?.answerLabel || "Option"}`;
+  const optionSuffix = binary ? "" : ` — ${displayAnswerLabel(selectedAnswer?.answerLabel) || "Option"}`;
 
   useEffect(() => { onSideChange?.(buyOutcome); }, [buyOutcome, onSideChange]);
   const currentProb = selectedAnswer ? getAnswerProb(selectedAnswer) : 0.5;
@@ -1637,7 +1640,7 @@ function MultiChoiceTradePanel({
         />
       ))}
 
-      <PositionSummary position={position} optionLabel={binary ? undefined : selectedAnswer?.answerLabel} yesLabel={sideLabel("YES")} noLabel={sideLabel("NO")} dotColor={selectedTheme.color} />
+      <PositionSummary position={position} optionLabel={binary ? undefined : displayAnswerLabel(selectedAnswer?.answerLabel)} yesLabel={sideLabel("YES")} noLabel={sideLabel("NO")} dotColor={selectedTheme.color} />
 
       {/* Buy / Sell tab bar */}
       <div
@@ -1987,7 +1990,7 @@ function MultiChoiceTradePanel({
                     }}
                   />
                   <span style={{ font: `600 14px ${FONT_BODY}`, color: TEXT }}>
-                    {binary ? sideLabel(sellOutcome) : `${selectedAnswer.answerLabel} · ${sideLabel(sellOutcome)}`}
+                    {binary ? sideLabel(sellOutcome) : `${displayAnswerLabel(selectedAnswer.answerLabel)} · ${sideLabel(sellOutcome)}`}
                   </span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
@@ -2074,7 +2077,7 @@ function MultiChoiceTradePanel({
                 >
                   {isSellSubmitting
                     ? t('marketDetails.processing')
-                    : t('marketDetails.confirmSale', { label: binary ? sideLabel(sellOutcome) : selectedAnswer.answerLabel })}
+                    : t('marketDetails.confirmSale', { label: binary ? sideLabel(sellOutcome) : displayAnswerLabel(selectedAnswer.answerLabel) })}
                 </button>
                 <button
                   onClick={handleRequestQuote}
@@ -2130,7 +2133,7 @@ function GroupResolvedPanel({ answers, t }) {
             }}
           >
             <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {a.answerLabel}
+              {displayAnswerLabel(a.answerLabel)}
             </span>
             {won ? (
               <Check size={16} color={theme.color} aria-hidden="true" />
@@ -2151,7 +2154,7 @@ function GroupResolvedPanel({ answers, t }) {
           {t("marketDetails.groupResolvedTitle")}
         </div>
         <div style={{ font: `500 12px ${FONT_BODY}`, color: MUTED3 }}>
-          {winner ? `${t("marketDetails.groupWinner")} ${winner.answerLabel}` : t("marketDetails.groupNoWinner")}
+          {winner ? `${t("marketDetails.groupWinner")} ${displayAnswerLabel(winner.answerLabel)}` : t("marketDetails.groupNoWinner")}
         </div>
       </div>
     </div>
@@ -2197,7 +2200,7 @@ function OptionRow({ answer, index, total, selected, onClick }) {
           }}
         />
         <span
-          title={answer.answerLabel}
+          title={displayAnswerLabel(answer.answerLabel)}
           style={{
             font: `600 14px ${FONT_BODY}`,
             color: selected ? TEXT : MUTED,
@@ -2207,7 +2210,7 @@ function OptionRow({ answer, index, total, selected, onClick }) {
             minWidth: 0,
           }}
         >
-          {answer.answerLabel}
+          {displayAnswerLabel(answer.answerLabel)}
         </span>
       </div>
       <span
@@ -2220,19 +2223,6 @@ function OptionRow({ answer, index, total, selected, onClick }) {
       </span>
     </button>
   );
-}
-
-// ─── Seeded random for stable "match day" per market ─────────────────────────
-function seededRandom(seed) {
-  let x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
-}
-
-function getMatchDay(marketId) {
-  const base = new Date();
-  const offset = Math.floor(seededRandom(marketId || 1) * 14) + 1;
-  const d = new Date(base.getTime() + offset * 86400000);
-  return d;
 }
 
 // ─── Match Banner ────────────────────────────────────────────────────────────
@@ -2252,7 +2242,14 @@ function parseMatchTeams(title, answers) {
   return null;
 }
 
-function MatchBanner({ title, answers, marketId, isMobile }) {
+function MatchBanner({ title, answers, startsAt, isMobile }) {
+  const { t } = useTranslation();
+  // Re-render every second so the estimated match clock keeps moving.
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setClockNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
   const teams = parseMatchTeams(title, answers);
   if (!teams) return null;
 
@@ -2263,19 +2260,24 @@ function MatchBanner({ title, answers, marketId, isMobile }) {
   // Only show banner if at least one team has a flag
   if (!codeA && !codeB) return null;
 
-  const matchDay = getMatchDay(marketId);
+  // A match trades until kick-off, so the close time is the start time.
+  const matchDay = startsAt ? new Date(startsAt) : null;
+  const hasDate = matchDay && !Number.isNaN(matchDay.getTime());
   const dayNames = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
   const monthNames = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
-  const dayLabel = `${dayNames[matchDay.getDay()]} ${matchDay.getDate()} ${monthNames[matchDay.getMonth()]}`;
+  const dayLabel = hasDate ? `${dayNames[matchDay.getDay()]} ${matchDay.getDate()} ${monthNames[matchDay.getMonth()]}` : "";
+  const timeLabel = hasDate
+    ? `${String(matchDay.getHours()).padStart(2, "0")}:${String(matchDay.getMinutes()).padStart(2, "0")}`
+    : "";
 
   const flagSize = isMobile ? 40 : 48;
 
-  // PLACEHOLDER score: the backend only knows the winner, not the real result.
   const isFinal = (answers || []).some((a) => a.market?.market?.isResolved);
+  const isLive = !isFinal && hasDate && matchDay.getTime() <= clockNow;
+  const liveClock = isLive ? matchClock(matchDay, clockNow) : null;
   const winnerLabel = (answers || []).find(
     (a) => a.market?.market?.isResolved && String(a.market?.market?.resolutionResult || "").toUpperCase() === "YES",
   )?.answerLabel;
-  const score = winnerLabel === teamA ? "2 - 0" : winnerLabel === teamB ? "0 - 2" : "0 - 0";
   const lostTeam = (name) => isFinal && (winnerLabel === teamA || winnerLabel === teamB) && winnerLabel !== name;
 
   const TeamBadge = ({ name, code, align }) => (
@@ -2332,12 +2334,32 @@ function MatchBanner({ title, answers, marketId, isMobile }) {
   return (
     <div style={{
       ...MARKET_CARD,
+      position: "relative",
       padding: isMobile ? "14px" : "20px 22px",
+      paddingTop: isLive ? (isMobile ? "32px" : "36px") : undefined,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       gap: isMobile ? "16px" : "32px",
     }}>
+      {isLive && (
+        <span style={{
+          position: "absolute",
+          top: isMobile ? "8px" : "10px",
+          right: isMobile ? "12px" : "16px",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "6px",
+          font: `600 ${isMobile ? "11px" : "12px"} ${FONT_BODY}`,
+          color: "#FF5A5F",
+        }}>
+          <span className="relative flex h-2 w-2" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#FF5A5F] opacity-60 animate-ping motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF5A5F]" />
+          </span>
+          {t("markets.live")}
+        </span>
+      )}
       <TeamBadge name={teamA} code={codeA} align="left" />
 
       {/* Date + time */}
@@ -2348,21 +2370,50 @@ function MatchBanner({ title, answers, marketId, isMobile }) {
         gap: "2px",
         flexShrink: 0,
       }}>
-        <span style={{
-          font: `600 ${isMobile ? "10px" : "11px"} ${FONT_BODY}`,
-          color: MUTED,
-          letterSpacing: ".06em",
-          textTransform: "uppercase",
-        }}>
-          {isFinal ? "Final" : dayLabel}
-        </span>
-        <span style={{
-          font: isFinal ? `700 ${isMobile ? "20px" : "24px"} ${FONT_HEAD}` : `600 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`,
-          color: TEXT,
-          letterSpacing: isFinal ? ".02em" : undefined,
-        }}>
-          {isFinal ? score : "16:00"}
-        </span>
+        {isFinal ? (
+          <span style={{ font: `600 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`, color: TEXT }}>
+            {t("marketDetails.matchFinished")}
+          </span>
+        ) : isLive ? (
+          <>
+            {/* PLACEHOLDER: there is no score in the backend yet, so it shows
+                0 - 0 until an admin can update it (see MVP-PENDIENTES.md). */}
+            <span style={{
+              font: `700 ${isMobile ? "20px" : "24px"} ${FONT_HEAD}`,
+              color: TEXT,
+              letterSpacing: ".02em",
+              fontVariantNumeric: "tabular-nums",
+            }}>
+              0 - 0
+            </span>
+            {liveClock ? (
+              <span style={{
+                font: `600 ${isMobile ? "10px" : "11px"} ${FONT_BODY}`,
+                color: MUTED,
+                letterSpacing: ".04em",
+                fontVariantNumeric: "tabular-nums",
+              }}>
+                {[liveClock.period, liveClock.time].filter(Boolean).join(" ")}
+              </span>
+            ) : null}
+          </>
+        ) : hasDate ? (
+          <>
+            <span style={{
+              font: `600 ${isMobile ? "10px" : "11px"} ${FONT_BODY}`,
+              color: MUTED,
+              letterSpacing: ".06em",
+              textTransform: "uppercase",
+            }}>
+              {dayLabel}
+            </span>
+            <span style={{ font: `600 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`, color: TEXT }}>
+              {timeLabel}
+            </span>
+          </>
+        ) : (
+          <span style={{ font: `700 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`, color: MUTED }}>VS</span>
+        )}
       </div>
 
       <TeamBadge name={teamB} code={codeB} align="right" />
@@ -2599,6 +2650,23 @@ function ActivityOptionPicker({ label, options, value, onChange }) {
   );
 }
 
+// Header close info. A closed market is not necessarily resolved: a match
+// stops trading at kick-off, so closed and unresolved means it is being played.
+function headerCloseLabel(closesLabel, market, t) {
+  if (market?.isResolved) return t("marketDetails.groupResolvedTitle");
+  const closeAt = demoShownStartFor(market?.id) || market?.resolutionDateTime;
+  const close = closeAt ? new Date(closeAt) : null;
+  if (close && !Number.isNaN(close.getTime()) && close <= new Date()) {
+    const time = `${String(close.getHours()).padStart(2, "0")}:${String(close.getMinutes()).padStart(2, "0")}`;
+    return close.toDateString() === new Date().toDateString()
+      ? t("markets.todayAt", { time })
+      : t("marketDetails.closedOn", { date: close.toLocaleDateString() });
+  }
+  return closesLabel === "Closed"
+    ? t("marketDetails.groupResolvedTitle")
+    : `${t("marketDetails.closes")} ${closesLabel}`;
+}
+
 function MarketLayout({
   title,
   market,
@@ -2819,9 +2887,7 @@ function MarketLayout({
           ) : (
             <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
               <Clock size={13} />
-              {closesLabel === "Closed"
-                ? t('marketDetails.groupResolvedTitle')
-                : `${t('marketDetails.closes')} ${closesLabel}`}
+              {headerCloseLabel(closesLabel, market, t)}
             </span>
           )}
           <span style={{ opacity: 0.3 }}>·</span>
@@ -3005,7 +3071,7 @@ function MarketLayout({
           <MatchBanner
             title={title}
             answers={answers}
-            marketId={market?.id}
+            startsAt={demoKickoffFor(market?.id) || market?.resolutionDateTime}
             isMobile={isMobile}
           />
 
@@ -3235,7 +3301,7 @@ function MultiChoiceLayout({
     : canResolve;
   const activityOptions = answers.map((a, i) => ({
     key: a.marketId || i,
-    label: a.answerLabel,
+    label: displayAnswerLabel(a.answerLabel),
     color: getOptionTheme(i, answers.length).color,
     pct: Math.round(getAnswerProb(a) * 100),
   }));

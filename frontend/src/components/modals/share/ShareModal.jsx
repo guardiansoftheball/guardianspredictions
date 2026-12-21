@@ -7,6 +7,7 @@ import { FONT, FONT_HEAD, COLOR } from "../../../styles/darkTokens";
 import logoSrc from "../../../assets/logo/logo.png";
 import { formatMoney } from "../../../helpers/currency";
 import { getFlag } from "../../../helpers/countryFlags";
+import { displayAnswerLabel } from "../../../helpers/answerLabels";
 
 const OPTION_COLORS = [
   "#BAD659", "#fb5b6b", "#6b7f96", "#a78bfa", "#f6ad55", "#4fd1c5",
@@ -198,7 +199,7 @@ export default function ShareModal({
 
   const handleShareX = useCallback(() => {
     const probText = answers.length > 0
-      ? answers.map((a) => `${a.answerLabel} ${Math.round((a.probability ?? getAnswerProb(a)) * 100)}%`).join(" · ")
+      ? answers.map((a) => `${displayAnswerLabel(a.answerLabel)} ${Math.round((a.probability ?? getAnswerProb(a)) * 100)}%`).join(" · ")
       : currentProbability != null
         ? `${Math.round(currentProbability * 100)}%`
         : "";
@@ -217,7 +218,7 @@ export default function ShareModal({
         { label: t('share.no'), pct: 100 - Math.round(currentProbability * 100), color: OPTION_COLORS[1] },
       ]
     : answers.map((a, i) => ({
-        label: a.answerLabel,
+        label: displayAnswerLabel(a.answerLabel),
         pct: Math.round((a.probability ?? getAnswerProb(a)) * 100),
         color: getColor(i, answers.length),
         changes: getChanges(a),

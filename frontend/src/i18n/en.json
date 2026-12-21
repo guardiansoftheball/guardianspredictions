@@ -76,7 +76,9 @@
     "investedOf": "of {{amount}} invested",
     "sharesPendingShort": "Shares pending",
     "relatedMarkets": "Related markets",
-    "volShort": "Vol."
+    "volShort": "Vol.",
+    "matchFinished": "Finished",
+    "closedOn": "Closed {{date}}"
   },
   "activity": {
     "bets": "Bets",
@@ -249,7 +251,13 @@
     "answers": "answers",
     "noResults": "No markets found",
     "noResultsHint": "Try adjusting your filters or search terms",
-    "clearAllFilters": "Clear all filters"
+    "clearAllFilters": "Clear all filters",
+    "draw": "Draw",
+    "live": "Live",
+    "todayAt": "Today {{time}}",
+    "firstHalf": "1H",
+    "secondHalf": "2H",
+    "halfTime": "Half-time"
   },
   "account": {
     "overview": "Portfolio",

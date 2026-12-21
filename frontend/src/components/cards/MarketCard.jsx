@@ -9,7 +9,7 @@ import { marketLocation } from "../../helpers/marketPreview";
 
 // Picks the card component for a market from useMarkets() and links it to its page.
 const MarketCard = ({ card, transparent = true }) => {
-  const common = { marketId: card.id, poolAmount: card.pool, transparent };
+  const common = { marketId: card.id, poolAmount: card.pool, transparent, closesAt: card.page?.resolutionDateTime };
   const cardEl =
     card.status === "resolved" ? (
       <ResolvedCard

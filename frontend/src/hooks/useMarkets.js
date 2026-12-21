@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { API_URL } from "../config";
 import { getFlag, getFlagFromText } from "../helpers/countryFlags";
 import { formatMoney } from "../helpers/currency";
+import { isDrawLabel } from "../helpers/answerLabels";
+import { withDemoLiveMatch } from "../helpers/demoLiveMatch";
 
 /**
  * Fetches active markets from the API and transforms them into card-ready data.
@@ -30,13 +32,24 @@ export function useMarkets({ refreshMs = REFRESH_MS, status = "active" } = {}) {
 
     async function fetchMarkets() {
       try {
-        const res = await fetch(`${API_URL}/v0/markets?status=${status}`);
+        // Matches stop trading at kick-off, so a closed but unresolved match is
+        // being played: list it first, as live, next to the open markets.
+        const [res, liveRes] = await Promise.all([
+          fetch(`${API_URL}/v0/markets?status=${status}`),
+          status === "active" ? fetch(`${API_URL}/v0/markets?status=closed`).catch(() => null) : null,
+        ]);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        const liveData = liveRes?.ok ? await liveRes.json().catch(() => null) : null;
 
         const rawMarkets = data?.markets ?? data?.result ?? [];
+        const rawClosed = liveData?.markets ?? liveData?.result ?? [];
         if (cancelled) return;
-        cardsCache[status] = Array.isArray(rawMarkets) ? transformMarkets(rawMarkets, status) : [];
+        const openCards = Array.isArray(rawMarkets) ? transformMarkets(rawMarkets, status) : [];
+        const liveCards = Array.isArray(rawClosed)
+          ? transformMarkets(rawClosed, "closed").filter((card) => card.type === "match")
+          : [];
+        cardsCache[status] = withDemoLiveMatch([...liveCards, ...openCards]);
         setCards(cardsCache[status]);
         setError(null);
         hasData = true;
@@ -123,14 +136,14 @@ export function transformMarkets(rawMarkets, status = "active") {
     const maxUsers = Math.max(...children.map((c) => c.numUsers));
     const pool = formatPool(totalVolume);
     const hasDrawOption = children.some(
-      (c) => c.answerLabel.toLowerCase() === "draw"
+      (c) => isDrawLabel(c.answerLabel)
     );
 
     if (children.length === 3 && hasDrawOption) {
       // Match card: home / away / draw
-      const home = children.find((c) => c.answerLabel.toLowerCase() !== "draw" && c.displayOrder === children.filter((x) => x.answerLabel.toLowerCase() !== "draw")[0]?.displayOrder);
-      const away = children.find((c) => c.answerLabel.toLowerCase() !== "draw" && c !== home);
-      const draw = children.find((c) => c.answerLabel.toLowerCase() === "draw");
+      const home = children.find((c) => !isDrawLabel(c.answerLabel) && c.displayOrder === children.filter((x) => !isDrawLabel(x.answerLabel))[0]?.displayOrder);
+      const away = children.find((c) => !isDrawLabel(c.answerLabel) && c !== home);
+      const draw = children.find((c) => isDrawLabel(c.answerLabel));
 
       groupCards.push({
         type: "match",

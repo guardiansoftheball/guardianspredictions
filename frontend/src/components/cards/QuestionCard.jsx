@@ -88,7 +88,9 @@ const QuestionCard = ({
           <span className="text-white font-['Roboto',sans-serif] font-light text-[clamp(15px,4vw,18px)] tracking-[0.4px]">
             {poolAmount}
           </span>
-          <BookmarkButton marketId={marketId} />
+          <div className="flex items-center gap-3">
+            <BookmarkButton marketId={marketId} />
+          </div>
         </div>
       </div>
     </div>

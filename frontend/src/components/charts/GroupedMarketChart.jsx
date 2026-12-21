@@ -1,5 +1,6 @@
 import React from 'react';
 import CanvasJSReact from '@canvasjs/react-charts';
+import { displayAnswerLabel } from '../../helpers/answerLabels';
 
 const CanvasJSChart = CanvasJSReact.CanvasJSChart;
 
@@ -25,7 +26,7 @@ const toDate = (value) => {
 };
 
 const answerLabel = (answer, index) => (
-  answer?.answerLabel || answer?.market?.market?.marketGroup?.answerLabel || `Answer ${index + 1}`
+  displayAnswerLabel(answer?.answerLabel || answer?.market?.market?.marketGroup?.answerLabel) || `Answer ${index + 1}`
 );
 
 const answerProbability = (answer) => toNumber(

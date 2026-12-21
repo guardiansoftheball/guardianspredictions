@@ -2,6 +2,7 @@ import React from "react";
 import { Check } from "lucide-react";
 import BookmarkButton from "./BookmarkButton";
 import { getOptionTheme } from "../../styles/optionThemes";
+import { displayAnswerLabel } from "../../helpers/answerLabels";
 
 const CheckIcon = ({ size = 14 }) => (
   <Check size={size} aria-hidden="true" />
@@ -71,7 +72,7 @@ const ResolvedCard = ({
                 style={opt.won ? { background: theme.bg, border: `1px solid ${theme.activeBorder}` } : { border: "1px solid transparent" }}
               >
                 {opt.logo && <img src={opt.logo} alt="" className={`w-6 h-4 object-contain ${opt.won ? "" : "opacity-40"}`} />}
-                <span className="flex-1 min-w-0 truncate">{opt.label}</span>
+                <span className="flex-1 min-w-0 truncate">{displayAnswerLabel(opt.label)}</span>
                 {opt.won && (
                   <span style={{ color: theme.color }}>
                     <CheckIcon />

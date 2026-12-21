@@ -265,7 +265,8 @@ func upsertBootstrapMarkets(db *gorm.DB, prefix string, initialProbability float
 		if err != nil {
 			return err
 		}
-		marketID, err := upsertBootstrapMarket(db, seed, owner, initialProbability)
+		closesAt := bootstrapQuestionClose(time.Now().UTC(), index)
+		marketID, err := upsertBootstrapMarket(db, seed, owner, initialProbability, closesAt)
 		if err != nil {
 			return err
 		}
@@ -321,14 +322,39 @@ func upsertBootstrapMarketTag(db *gorm.DB, seed bootstrapMarket, index int) (*mo
 	return &existing, nil
 }
 
-func upsertBootstrapMarket(db *gorm.DB, seed bootstrapMarket, owner string, initialProbability float64) (int64, error) {
+// bootstrapMatchClose gives each seeded match its kick-off. A match stops
+// trading at kick-off, so this is also when it shows as live. The first one
+// (Boca vs River) started at the top of the current hour, so there is always a live match to
+// look at; the rest start two weeks out, one every 4 days, at 16:00, 18:30 or
+// 21:00 Argentina time (UTC-3).
+func bootstrapMatchClose(now time.Time, index int) time.Time {
+	if index == 0 {
+		// The current hour on the dot (e.g. 14:00), already in the past.
+		return now.Add(-time.Minute).Truncate(time.Hour)
+	}
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	kickoffs := []time.Duration{
+		19 * time.Hour,                // 16:00 ART
+		21*time.Hour + 30*time.Minute, // 18:30 ART
+		24 * time.Hour,                // 21:00 ART
+	}
+	return day.AddDate(0, 0, 14+(index-1)*4).Add(kickoffs[index%len(kickoffs)])
+}
+
+// bootstrapQuestionClose gives the standalone questions later, staggered dates.
+func bootstrapQuestionClose(now time.Time, index int) time.Time {
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	return day.AddDate(0, 0, 20+index*15).Add(22 * time.Hour)
+}
+
+func upsertBootstrapMarket(db *gorm.DB, seed bootstrapMarket, owner string, initialProbability float64, closesAt time.Time) (int64, error) {
 	now := time.Now().UTC()
 	approvedAt := now
 	market := models.Market{
 		QuestionTitle:      seed.title,
 		Description:        seed.description,
 		OutcomeType:        "BINARY",
-		ResolutionDateTime: now.AddDate(0, 0, 30),
+		ResolutionDateTime: closesAt,
 		UTCOffset:          0,
 		IsResolved:         false,
 		ResolutionResult:   "",
@@ -554,7 +580,10 @@ func upsertBootstrapMarketGroups(db *gorm.DB, prefix string, initialProbability 
 	// Determine starting sort order for new tags (after existing ones).
 	tagSortOffset := 10
 
+	now := time.Now().UTC()
 	for gi, group := range groups {
+		closesAt := bootstrapMatchClose(now, gi)
+
 		// Upsert tag (reuse bootstrapMarket adapter).
 		tagSeed := bootstrapMarket{
 			title:       group.title,
@@ -578,7 +607,7 @@ func upsertBootstrapMarketGroups(db *gorm.DB, prefix string, initialProbability 
 				tagName:     group.tagName,
 				tagColorKey: group.tagColorKey,
 			}
-			marketID, err := upsertBootstrapMarket(db, childSeed, owner, initialProbability)
+			marketID, err := upsertBootstrapMarket(db, childSeed, owner, initialProbability, closesAt)
 			if err != nil {
 				return err
 			}
@@ -589,7 +618,7 @@ func upsertBootstrapMarketGroups(db *gorm.DB, prefix string, initialProbability 
 		}
 
 		// Upsert the market group.
-		groupID, err := upsertBootstrapMarketGroup(db, group, owner)
+		groupID, err := upsertBootstrapMarketGroup(db, group, owner, closesAt)
 		if err != nil {
 			return err
 		}
@@ -604,7 +633,7 @@ func upsertBootstrapMarketGroups(db *gorm.DB, prefix string, initialProbability 
 	return nil
 }
 
-func upsertBootstrapMarketGroup(db *gorm.DB, seed bootstrapMarketGroup, owner string) (int64, error) {
+func upsertBootstrapMarketGroup(db *gorm.DB, seed bootstrapMarketGroup, owner string, closesAt time.Time) (int64, error) {
 	now := time.Now().UTC()
 	approvedAt := now
 	group := models.MarketGroup{
@@ -618,7 +647,7 @@ func upsertBootstrapMarketGroup(db *gorm.DB, seed bootstrapMarketGroup, owner st
 		StewardUsername:    owner,
 		ApprovedBy:         "devbootstrap",
 		ApprovedAt:         &approvedAt,
-		ResolutionDateTime: now.AddDate(0, 0, 30),
+		ResolutionDateTime: closesAt,
 	}
 
 	var existing models.MarketGroup

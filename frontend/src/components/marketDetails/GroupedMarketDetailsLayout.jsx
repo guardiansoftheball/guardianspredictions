@@ -22,6 +22,7 @@ import { proposeMarketDescriptionAmendment } from '../../api/marketDescriptionAm
 import { apiRequest } from '../../api/httpClient';
 import useFrontendConfig from '../../hooks/useFrontendConfig';
 import { useToast } from '../../hooks/useToast';
+import { displayAnswerLabel } from '../../helpers/answerLabels';
 
 const DEFAULT_CREATOR_EMOJI = '👤';
 
@@ -141,7 +142,7 @@ const groupedFetchJson = async (path, token = '') => {
   }));
 };
 
-const answerLabelFor = (answer) => answer?.answerLabel || `Answer ${Number(answer?.displayOrder || 0) + 1}`;
+const answerLabelFor = (answer) => displayAnswerLabel(answer?.answerLabel) || `Answer ${Number(answer?.displayOrder || 0) + 1}`;
 
 const childDescriptionAmendments = (answer) => {
   const amendments = answer?.descriptionAmendments || answer?.DescriptionAmendments || [];
@@ -334,7 +335,7 @@ const GroupedBetsActivity = ({ groupId, refreshTrigger }) => {
                 {bet.username}
               </Link>
               <Link to={`/markets/${bet.answerMarketId}`} className='min-w-0 truncate text-gray-200 hover:text-primary-pink'>
-                {bet.answerLabel}
+                {displayAnswerLabel(bet.answerLabel)}
               </Link>
               <span className={`justify-self-start rounded px-2 py-1 text-xs font-bold text-white ${bet.outcome === 'YES' ? 'bg-green-600' : 'bg-red-600'}`}>
                 {bet.outcome}
@@ -364,7 +365,7 @@ const GroupedPositionEntry = ({ entry }) => (
       to={`/markets/${entry.answerMarketId}`}
       className='mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-gray-400 hover:text-primary-pink'
     >
-      {entry.answerLabel}
+      {displayAnswerLabel(entry.answerLabel)}
     </Link>
     <div className='mt-1 text-sm text-gray-300'>Shares: {entry.shares}</div>
     <div className='text-sm text-green-400'>Value: {entry.value}</div>
@@ -660,7 +661,7 @@ const GroupedLeaderboardActivity = ({ groupId, refreshTrigger }) => {
           <div className='col-span-2 flex flex-wrap gap-1 border-t border-slate-700/60 pt-2 sm:col-span-7'>
             {entry.answers.map((answer) => (
               <span key={`${entry.username}-${answer.answerMarketId}`} className='rounded-full border border-gray-700 bg-slate-900 px-2 py-0.5 text-[10px] text-gray-200 sm:text-xs'>
-                {answer.answerLabel}: {toNumber(answer.profit) >= 0 ? '+' : ''}{formatCurrency(answer.profit)}
+                {displayAnswerLabel(answer.answerLabel)}: {toNumber(answer.profit) >= 0 ? '+' : ''}{formatCurrency(answer.profit)}
               </span>
             ))}
           </div>
@@ -1328,7 +1329,7 @@ export default function GroupedMarketDetailsLayout({
             : 'border-rose-700/70 bg-rose-950/25 text-rose-100';
           return (
             <div key={answer.id || answer.marketId} className='rounded-lg bg-gray-800 p-3 text-center'>
-              <div className='truncate text-sm font-semibold text-white'>{answer.answerLabel}</div>
+              <div className='truncate text-sm font-semibold text-white'>{displayAnswerLabel(answer.answerLabel)}</div>
               <div className='mt-1 text-xs text-gray-400'>YES {probabilityDisplay(answer)}</div>
               {childResolved && (
                 <div className={`mt-2 rounded-full border px-2 py-1 text-xs font-semibold ${resolutionTone}`}>
@@ -1503,7 +1504,7 @@ export default function GroupedMarketDetailsLayout({
                       checked={Number(winningMarketId) === Number(answer.marketId)}
                       onChange={() => setWinningMarketId(answer.marketId)}
                     />
-                    <span className='font-semibold'>{answer.answerLabel}</span>
+                    <span className='font-semibold'>{displayAnswerLabel(answer.answerLabel)}</span>
                     <span className='text-xs text-blue-100/70'>Market #{answer.marketId}</span>
                   </label>
                 ))}
@@ -1517,7 +1518,7 @@ export default function GroupedMarketDetailsLayout({
                 {sortedAnswers.map((answer) => (
                   <div key={answer.marketId} className='rounded-md border border-blue-800 bg-blue-900 p-3'>
                     <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
-                      <span className='font-semibold'>{answer.answerLabel}</span>
+                      <span className='font-semibold'>{displayAnswerLabel(answer.answerLabel)}</span>
                       <span className='text-xs text-blue-100/70'>Market #{answer.marketId}</span>
                     </div>
                     <div className='grid grid-cols-2 gap-2'>

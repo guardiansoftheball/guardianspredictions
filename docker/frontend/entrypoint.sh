@@ -18,4 +18,11 @@ if [ -f "$TEMPLATE" ]; then
 
 fi
 
+# Link previews (WhatsApp, X, Facebook) need absolute image URLs. index.html
+# ships them relative, so prefix them with this deployment's own domain.
+INDEX="/usr/share/nginx/html/index.html"
+if [ -f "$INDEX" ]; then
+  sed -i "s|content=\"/og/|content=\"${DOMAIN_URL%/}/og/|g" "$INDEX"
+fi
+
 exec nginx -g "daemon off;"

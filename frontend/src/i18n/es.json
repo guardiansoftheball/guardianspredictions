@@ -76,7 +76,9 @@
     "investedOf": "de {{amount}} invertidos",
     "sharesPendingShort": "Acciones en cálculo",
     "relatedMarkets": "Mercados relacionados",
-    "volShort": "Vol."
+    "volShort": "Vol.",
+    "matchFinished": "Finalizado",
+    "closedOn": "Cerró {{date}}"
   },
   "activity": {
     "bets": "Apuestas",
@@ -249,7 +251,13 @@
     "answers": "respuestas",
     "noResults": "No se encontraron mercados",
     "noResultsHint": "Probá ajustar los filtros o el término de búsqueda",
-    "clearAllFilters": "Limpiar todos los filtros"
+    "clearAllFilters": "Limpiar todos los filtros",
+    "draw": "Empate",
+    "live": "En vivo",
+    "todayAt": "Hoy {{time}}",
+    "firstHalf": "PT",
+    "secondHalf": "ST",
+    "halfTime": "Entretiempo"
   },
   "account": {
     "overview": "Portafolio",
