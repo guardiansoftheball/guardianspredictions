@@ -9,6 +9,7 @@ import { USER_CREDIT_REFRESH_EVENT } from '../../components/utils/userFinanceToo
 import { apiRequest, authenticatedApiRequest } from '../../api/httpClient';
 import { listMarketTags } from '../../api/marketTagsApi';
 import { createMarketGroup } from '../../api/marketsApi';
+import { LPF_CLUBS, getFlag } from '../../helpers/countryFlags';
 import MarketTagChips from '../../components/markets/MarketTagChips';
 import Navbar from '../../components/navbar/Navbar';
 import Footer from '../../components/footer/Footer';
@@ -31,6 +32,34 @@ const SuccessBanner = ({ msg }) => msg ? (
   <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{msg}</div>
 ) : null;
 
+const TeamSelect = ({ id, label, placeholder, value, onChange, exclude }) => {
+  const crest = getFlag(value);
+  return (
+    <div>
+      <label htmlFor={id} className="block text-[13px] font-medium text-white/70 mb-2">{label}</label>
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+          {crest
+            ? <img src={crest} alt="" className="h-10 w-10 object-contain" />
+            : <span className="h-9 w-9 rounded-full border border-dashed border-white/15" />}
+        </span>
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={INPUT_CLASS}
+          style={{ colorScheme: 'dark' }}
+        >
+          <option value="" className="bg-[#0b0f1a]">{placeholder}</option>
+          {LPF_CLUBS.filter((club) => club !== exclude).map((club) => (
+            <option key={club} value={club} className="bg-[#0b0f1a]">{club}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+};
+
 function TestAdminCreate() {
   const { t } = useTranslation();
   const [questionTitle, setQuestionTitle] = useState('');
@@ -40,6 +69,8 @@ function TestAdminCreate() {
   const [noLabel, setNoLabel] = useState('');
   const [marketType, setMarketType] = useState('binary');
   const [answerLabels, setAnswerLabels] = useState(['', '']);
+  const [homeTeam, setHomeTeam] = useState('');
+  const [awayTeam, setAwayTeam] = useState('');
   const [autoApproveAnswerAdditions, setAutoApproveAnswerAdditions] = useState(false);
   const [error, setError] = useState('');
   const [createdMarket, setCreatedMarket] = useState(null);
@@ -151,15 +182,32 @@ function TestAdminCreate() {
       const dateTime = new Date(resolutionDateTime);
       if (!isNaN(dateTime.getTime())) isoDateTime = dateTime.toISOString();
       else { setError(t('createMarket.invalidDateTime')); return; }
+      if (dateTime.getTime() <= Date.now()) { setError(t('createMarket.dateInPast')); return; }
     }
 
     try {
-      if (marketType === 'group') {
-        const validation = validateAnswerLabels();
-        if (validation.error) { setError(validation.error); return; }
-        const responseData = await createMarketGroup({
-          questionTitle, description, resolutionDateTime: isoDateTime,
-          answerLabels: validation.labels, tagSlugs: selectedTagSlugs, autoApproveAnswerAdditions,
+      if (marketType === 'group' || marketType === 'match') {
+        let groupData;
+        if (marketType === 'match') {
+          if (!homeTeam || !awayTeam) { setError(t('createMarket.teamsRequired')); return; }
+          if (!isoDateTime) { setError(t('createMarket.invalidDateTime')); return; }
+          // "Draw" is the stored label; the UI shows it translated.
+          groupData = {
+            questionTitle: `${homeTeam} vs ${awayTeam}`, description,
+            resolutionDateTime: isoDateTime, startsAt: isoDateTime,
+            answerLabels: [homeTeam, awayTeam, 'Draw'], tagSlugs: selectedTagSlugs,
+          };
+        } else {
+          const validation = validateAnswerLabels();
+          if (validation.error) { setError(validation.error); return; }
+          groupData = {
+            questionTitle, description, resolutionDateTime: isoDateTime,
+            answerLabels: validation.labels, tagSlugs: selectedTagSlugs, autoApproveAnswerAdditions,
+          };
+        }
+        const responseData = await createMarketGroup(groupData, {
+          reasonMessages: createMarketReasonMessages,
+          fallbackMessage: t('createMarket.creationFailed'),
         });
         window.dispatchEvent(new Event(USER_CREDIT_REFRESH_EVENT));
         const firstChildMarketId = responseData?.answers?.[0]?.marketId;
@@ -235,11 +283,23 @@ function TestAdminCreate() {
             <p className="mt-1 text-xs text-gray-400">
               {t('createMarket.marketTypeDesc')}
             </p>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setMarketType('match')}
+                className={`flex flex-col justify-start rounded-xl border p-4 text-left transition ${
+                  marketType === 'match'
+                    ? 'border-white/40 bg-white/[0.06] text-white'
+                    : 'border-white/[0.08] text-white/70 hover:border-white/20'
+                }`}
+              >
+                <span className="block text-sm font-semibold">{t('createMarket.match')}</span>
+                <span className="mt-1 block text-xs text-gray-400">{t('createMarket.matchDesc')}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setMarketType('binary')}
-                className={`rounded-xl border p-4 text-left transition ${
+                className={`flex flex-col justify-start rounded-xl border p-4 text-left transition ${
                   marketType === 'binary'
                     ? 'border-white/40 bg-white/[0.06] text-white'
                     : 'border-white/[0.08] text-white/70 hover:border-white/20'
@@ -251,7 +311,7 @@ function TestAdminCreate() {
               <button
                 type="button"
                 onClick={() => setMarketType('group')}
-                className={`rounded-xl border p-4 text-left transition ${
+                className={`flex flex-col justify-start rounded-xl border p-4 text-left transition ${
                   marketType === 'group'
                     ? 'border-white/40 bg-white/[0.06] text-white'
                     : 'border-white/[0.08] text-white/70 hover:border-white/20'
@@ -265,7 +325,29 @@ function TestAdminCreate() {
             </div>
           </GlassCard>
 
-          {/* Question title */}
+          {/* Question title: a match builds its own from the teams */}
+          {marketType === 'match' ? (
+            <GlassCard>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <TeamSelect
+                  id="match-home-team"
+                  label={t('createMarket.homeTeam')}
+                  placeholder={t('createMarket.chooseTeam')}
+                  value={homeTeam}
+                  onChange={setHomeTeam}
+                  exclude={awayTeam}
+                />
+                <TeamSelect
+                  id="match-away-team"
+                  label={t('createMarket.awayTeam')}
+                  placeholder={t('createMarket.chooseTeam')}
+                  value={awayTeam}
+                  onChange={setAwayTeam}
+                  exclude={homeTeam}
+                />
+              </div>
+            </GlassCard>
+          ) : (
           <GlassCard>
             <label htmlFor="market-question-title" className="block text-[13px] font-medium text-white/70 mb-2">
               {t('createMarket.questionTitle')}
@@ -279,6 +361,7 @@ function TestAdminCreate() {
               className={INPUT_CLASS}
             />
           </GlassCard>
+          )}
 
           {/* Description */}
           <GlassCard>
@@ -336,7 +419,7 @@ function TestAdminCreate() {
           )}
 
           {/* Binary labels / Group answers */}
-          {marketType === 'binary' ? (
+          {marketType === 'match' ? null : marketType === 'binary' ? (
             <>
               <GlassCard>
                 <p className="text-[13px] font-medium text-white/70 mb-3">{t('createMarket.outcomeLabels')}</p>
@@ -464,7 +547,7 @@ function TestAdminCreate() {
             <DatetimeSelector
               id="market-resolution-date-time"
               variant="dark"
-              label={t('createMarket.resolutionDateTime')}
+              label={t(marketType === 'match' ? 'createMarket.startsAt' : 'createMarket.resolutionDateTime')}
               value={resolutionDateTime}
               onChange={(e) => setResolutionDateTime(e.target.value)}
               className="w-full"
@@ -493,7 +576,7 @@ function TestAdminCreate() {
             type="submit"
             className="h-12 w-full rounded-full bg-white text-[15px] font-medium text-[#0b0f1a] transition-transform hover:scale-[1.01]"
           >
-            {marketType === 'group' ? t('createMarket.createMarketGroup') : t('createMarket.createMarketBtn')}
+            {t(marketType === 'group' ? 'createMarket.createMarketGroup' : marketType === 'match' ? 'createMarket.createMatch' : 'createMarket.createMarketBtn')}
           </button>
         </form>
       </div>

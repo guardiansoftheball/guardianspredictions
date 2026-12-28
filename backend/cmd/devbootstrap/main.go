@@ -649,6 +649,10 @@ func upsertBootstrapMarketGroup(db *gorm.DB, seed bootstrapMarketGroup, owner st
 		ApprovedAt:         &approvedAt,
 		ResolutionDateTime: closesAt,
 	}
+	// Home, away and draw: the other seeded groups are open questions.
+	if len(seed.answers) == 3 {
+		group.StartsAt = &closesAt
+	}
 
 	var existing models.MarketGroup
 	err := db.Where("question_title = ? AND creator_username = ?", group.QuestionTitle, group.CreatorUsername).First(&existing).Error
@@ -673,6 +677,7 @@ func upsertBootstrapMarketGroup(db *gorm.DB, seed bootstrapMarketGroup, owner st
 		"approved_by":          group.ApprovedBy,
 		"approved_at":          group.ApprovedAt,
 		"resolution_date_time": group.ResolutionDateTime,
+		"starts_at":            group.StartsAt,
 	}
 	if err := db.Model(&models.MarketGroup{}).Where("id = ?", existing.ID).Updates(updates).Error; err != nil {
 		return 0, fmt.Errorf("update market group %s: %w", group.QuestionTitle, err)

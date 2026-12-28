@@ -23,6 +23,8 @@ type CreateMarketGroupRequest struct {
 	AnswerLabels               []string  `json:"answerLabels" validate:"required,min=2,max=50"`
 	TagSlugs                   []string  `json:"tagSlugs" validate:"omitempty,max=5"`
 	AutoApproveAnswerAdditions bool      `json:"autoApproveAnswerAdditions"`
+	// StartsAt is the kick-off. Sending it makes the group a match.
+	StartsAt *time.Time `json:"startsAt,omitempty"`
 }
 
 // UpdateLabelsRequest represents the HTTP request body for updating market labels
@@ -78,6 +80,12 @@ type MarketGroupAnswerAdditionReviewRequest struct {
 	Status  string `json:"status" validate:"required"`
 	Reason  string `json:"reason,omitempty" validate:"max=500"`
 	Confirm bool   `json:"confirm"`
+}
+
+// MarketGroupScoreRequest sets the score of a match. Both fields are required.
+type MarketGroupScoreRequest struct {
+	HomeScore *int `json:"homeScore"`
+	AwayScore *int `json:"awayScore"`
 }
 
 type MarketGroupAnswerAdditionSettingsRequest struct {

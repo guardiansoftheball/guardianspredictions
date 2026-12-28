@@ -51,6 +51,9 @@ type MarketGroup struct {
 	RejectionReason            string     `json:"rejectionReason,omitempty" gorm:"type:text"`
 	ResolutionDateTime         time.Time  `json:"resolutionDateTime" gorm:"not null;index"`
 	AutoApproveAnswerAdditions bool       `json:"autoApproveAnswerAdditions" gorm:"not null;default:false"`
+	StartsAt                   *time.Time `json:"startsAt,omitempty"`
+	HomeScore                  *int       `json:"homeScore,omitempty"`
+	AwayScore                  *int       `json:"awayScore,omitempty"`
 }
 
 type MarketGroupMember struct {

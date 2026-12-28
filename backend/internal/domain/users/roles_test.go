@@ -48,3 +48,13 @@ func TestRegularUserCannotBeSuspendedAsModerator(t *testing.T) {
 		t.Fatalf("SuspendModerator error = %v, want ErrInvalidModeratorState", err)
 	}
 }
+
+func TestAdminCannotBeTurnedIntoModerator(t *testing.T) {
+	admin := &users.User{Username: "admin", UserType: string(users.UserTypeAdmin)}
+	if err := admin.PromoteToModerator(); err != users.ErrInvalidModeratorState {
+		t.Fatalf("PromoteToModerator error = %v, want ErrInvalidModeratorState", err)
+	}
+	if admin.UserType != string(users.UserTypeAdmin) {
+		t.Fatalf("admin role changed to %s", admin.UserType)
+	}
+}

@@ -35,15 +35,15 @@ const MobileSearchSheet = ({ open, onClose, leagues = [], t }) => {
   const submit = (e) => {
     e.preventDefault();
     const q = query.trim();
-    go(q ? `/new-markets?q=${encodeURIComponent(q)}` : "/new-markets");
+    go(q ? `/markets?q=${encodeURIComponent(q)}` : "/markets");
   };
 
   const quickLinks = [
     { key: "trending", label: t("nav.trending"), to: "/", icon: ICONS.trending },
-    { key: "popular", label: t("filters.mostPopular"), to: "/new-markets?sort=popular", icon: ICONS.popular },
-    { key: "newest", label: t("filters.newest"), to: "/new-markets?sort=newest", icon: ICONS.newest },
-    { key: "matches", label: t("filters.matches"), to: "/new-markets?event=matches", icon: ICONS.matches },
-    { key: "resolved", label: t("filters.resolved"), to: "/new-markets?status=resolved", icon: ICONS.resolved },
+    { key: "popular", label: t("filters.mostPopular"), to: "/markets?sort=popular", icon: ICONS.popular },
+    { key: "newest", label: t("filters.newest"), to: "/markets?sort=newest", icon: ICONS.newest },
+    { key: "matches", label: t("filters.matches"), to: "/markets?event=matches", icon: ICONS.matches },
+    { key: "resolved", label: t("filters.resolved"), to: "/markets?status=resolved", icon: ICONS.resolved },
     { key: "following", label: t("nav.watchlist"), to: "/portfolio/favorites", icon: ICONS.following },
   ];
 
@@ -100,7 +100,7 @@ const MobileSearchSheet = ({ open, onClose, leagues = [], t }) => {
               <button
                 key={name}
                 type="button"
-                onClick={() => go(`/new-markets?league=${encodeURIComponent(name)}`)}
+                onClick={() => go(`/markets?league=${encodeURIComponent(name)}`)}
                 className="flex h-12 items-center rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 text-left text-[14px] font-medium text-white/90 active:bg-white/[0.06]"
               >
                 <span className="truncate">{name}</span>

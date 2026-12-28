@@ -81,7 +81,7 @@ const NavSearch = ({ t }) => {
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (active >= 0 && results[active]) goTo(`/markets/${results[active].id}`);
-      else if (query.trim()) goTo(`/new-markets?q=${encodeURIComponent(query.trim())}`);
+      else if (query.trim()) goTo(`/markets?q=${encodeURIComponent(query.trim())}`);
     } else if (e.key === "Escape") {
       setOpen(false);
       inputRef.current?.blur();
@@ -134,7 +134,7 @@ const NavSearch = ({ t }) => {
           )}
           <button
             type="button"
-            onClick={() => goTo(`/new-markets?q=${encodeURIComponent(query.trim())}`)}
+            onClick={() => goTo(`/markets?q=${encodeURIComponent(query.trim())}`)}
             className="mt-1 w-full rounded-lg border-t border-white/[0.06] px-3 py-2.5 text-left text-[13px] text-white/60 hover:text-white"
           >
             {t("nav.searchSeeAll", { query: query.trim() })}

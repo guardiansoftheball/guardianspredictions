@@ -38,7 +38,7 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin, onSwitchToRe
     if (mustChangePassword) return "/changepassword";
     const target = redirectAfterLogin || currentPath();
     const isInternal = typeof target === "string" && target.startsWith("/") && !target.startsWith("//");
-    return isInternal ? target : "/new-markets";
+    return isInternal ? target : "/markets";
   };
 
   const finish = (result) => {

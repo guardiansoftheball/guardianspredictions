@@ -358,6 +358,10 @@ func (s *Service) validateGroupAllowsAnswerAddition(ctx context.Context, groupID
 	if NormalizeLifecycleStatus(group.LifecycleStatus) != MarketLifecyclePublished {
 		return nil, ErrInvalidState
 	}
+	// A match only has home, away and draw.
+	if group.StartsAt != nil {
+		return nil, ErrInvalidState
+	}
 	if !group.ResolutionDateTime.IsZero() && !group.ResolutionDateTime.After(s.clock.Now()) {
 		return nil, ErrInvalidState
 	}

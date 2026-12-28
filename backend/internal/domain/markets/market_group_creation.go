@@ -31,6 +31,13 @@ func (s *Service) createMarketGroup(ctx context.Context, req MarketGroupCreateRe
 	if err != nil {
 		return nil, err
 	}
+	if req.StartsAt != nil {
+		if len(req.AnswerLabels) != matchAnswerCount {
+			return nil, ErrInvalidInput
+		}
+		req.ResolutionDateTime = *req.StartsAt
+		req.AutoApproveAnswerAdditions = false
+	}
 	if err := s.validateMarketGroupCreateRequest(req); err != nil {
 		return nil, err
 	}
@@ -74,6 +81,7 @@ func (s *Service) createMarketGroup(ctx context.Context, req MarketGroupCreateRe
 		ApprovedAt:                 copyDomainTimePtr(lifecycleTemplate.ApprovedAt),
 		ResolutionDateTime:         req.ResolutionDateTime,
 		AutoApproveAnswerAdditions: req.AutoApproveAnswerAdditions,
+		StartsAt:                   copyDomainTimePtr(req.StartsAt),
 		CreatedAt:                  now,
 		UpdatedAt:                  now,
 	}

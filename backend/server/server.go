@@ -455,6 +455,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/market-groups", securityMiddleware(http.HandlerFunc(marketsHandler.CreateMarketGroup))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/answers", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_group_answer_added", http.HandlerFunc(marketsHandler.ProposeMarketGroupAnswerAddition)))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/answer-additions", securityMiddleware(http.HandlerFunc(marketsHandler.ListMarketGroupAnswerAdditionsForReview))).Methods("GET")
+	router.Handle("/v0/market-groups/{id}/score", privateActionMiddleware(http.HandlerFunc(marketsHandler.UpdateMarketGroupScore))).Methods("PATCH")
 	router.Handle("/v0/market-groups/{id}/answer-addition-settings", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_group_answer_addition_policy", http.HandlerFunc(marketsHandler.UpdateMarketGroupAnswerAdditionSettings)))).Methods("PATCH")
 	router.Handle("/v0/market-groups/{id}/bets", securityMiddleware(http.HandlerFunc(marketsHandler.MarketGroupBets))).Methods("GET")
 	router.Handle("/v0/market-groups/{id}/positions", securityMiddleware(http.HandlerFunc(marketsHandler.MarketGroupPositions))).Methods("GET")

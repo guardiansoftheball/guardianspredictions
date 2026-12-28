@@ -117,6 +117,24 @@ func (r *GormRepository) UpdateMarketGroupAnswerAdditionAutoApproval(ctx context
 	return r.GetMarketGroup(ctx, groupID)
 }
 
+// UpdateMarketGroupScore stores the score of a match.
+func (r *GormRepository) UpdateMarketGroupScore(ctx context.Context, groupID int64, homeScore int, awayScore int, updatedAt time.Time) (*dmarkets.MarketGroup, error) {
+	result := r.db.WithContext(ctx).Model(&models.MarketGroup{}).
+		Where("id = ?", groupID).
+		Updates(map[string]any{
+			"home_score": homeScore,
+			"away_score": awayScore,
+			"updated_at": updatedAt,
+		})
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return nil, dmarkets.ErrMarketGroupNotFound
+	}
+	return r.GetMarketGroup(ctx, groupID)
+}
+
 // GetMarketGroupForMarket resolves the parent group for a child market.
 func (r *GormRepository) GetMarketGroupForMarket(ctx context.Context, marketID int64) (*dmarkets.MarketGroup, error) {
 	var member models.MarketGroupMember
@@ -320,6 +338,9 @@ func domainMarketGroupToModel(group *dmarkets.MarketGroup) models.MarketGroup {
 		RejectionReason:            group.RejectionReason,
 		ResolutionDateTime:         group.ResolutionDateTime,
 		AutoApproveAnswerAdditions: group.AutoApproveAnswerAdditions,
+		StartsAt:                   copyTimePtr(group.StartsAt),
+		HomeScore:                  group.HomeScore,
+		AwayScore:                  group.AwayScore,
 	}
 }
 
@@ -342,6 +363,9 @@ func modelMarketGroupToDomain(group models.MarketGroup) dmarkets.MarketGroup {
 		RejectionReason:            group.RejectionReason,
 		ResolutionDateTime:         group.ResolutionDateTime,
 		AutoApproveAnswerAdditions: group.AutoApproveAnswerAdditions,
+		StartsAt:                   copyTimePtr(group.StartsAt),
+		HomeScore:                  group.HomeScore,
+		AwayScore:                  group.AwayScore,
 		CreatedAt:                  group.CreatedAt,
 		UpdatedAt:                  group.UpdatedAt,
 	}

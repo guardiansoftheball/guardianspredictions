@@ -170,7 +170,7 @@ const NewHome = () => {
         <div className="flex justify-center mt-10" style={{ position: "relative", zIndex: 3 }}>
           <button
             type="button"
-            onClick={() => history.push("/new-markets")}
+            onClick={() => history.push("/markets")}
             className="group flex items-center gap-2 px-7 py-3 rounded-full bg-white text-[#0b0f1a] transition-transform duration-200 hover:scale-[1.03]"
           >
             <span className="text-[15px] font-medium">{t('home.showMoreMarkets')}</span>

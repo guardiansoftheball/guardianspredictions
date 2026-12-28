@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Bookmark, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, Clock, Flag, Globe, Info, MessageSquare, Share, TriangleAlert, User, Users, X } from "lucide-react";
+import LoadingSpinner from '../loaders/LoadingSpinner';
+import { Bookmark, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, Clock, Flag, Globe, Info, MessageSquare, Pencil, Share, TriangleAlert, User, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -26,14 +27,14 @@ import {
 } from "../charts/chartUtils";
 import ActivityTabs from "../tabs/ActivityTabs";
 import ResolveModalButton from "../modals/resolution/ResolveModalDark";
-import ResolutionAlert from "../resolutions/ResolutionAlert";
 import { stewardUsernameFor } from "../markets/StewardTag";
-import { displayAnswerLabel } from "../../helpers/answerLabels";
+import { displayAnswerLabel, displaySideLabel } from "../../helpers/answerLabels";
 import { matchClock } from "../../helpers/matchClock";
+import { displayMarketDescription } from "../../helpers/marketDescription";
 import { demoKickoffFor, demoShownStartFor } from "../../helpers/demoLiveMatch";
 import formatResolutionDate from "../../helpers/formatResolutionDate";
 import { FONT, FONT_HEAD, COLOR, DETAIL_MAX_WIDTH } from "../../styles/darkTokens";
-import { getMarketGroupDetails } from "../../api/marketsApi";
+import { getMarketGroupDetails, updateMarketGroupScore } from "../../api/marketsApi";
 import {
   submitBet,
   fetchUserShares,
@@ -150,7 +151,7 @@ function RevealClip({ id, progress, width, height, children }) {
     <>
       <defs>
         <clipPath id={id}>
-          <rect x="0" y="-10" width={width * progress} height={height + 20} />
+          <rect x="0" y="-10" width={Math.max(0, width * progress)} height={height + 20} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id})`}>{children}</g>
@@ -1067,12 +1068,11 @@ function MultiOptionChart({ answers, selectedIdx, onSelectIdx }) {
 }
 
 // ─── sell helpers ─────────────────────────────────────────────────────────────
-function buildMCSaleSuccessMessage(data) {
+function buildMCSaleSuccessMessage(data, t) {
   const dust = Number(data?.dust) || 0;
   const netProceeds = Number(data?.netProceeds ?? data?.saleValue) || 0;
-  const base = `Sale successful! Sold ${data.sharesSold} shares and credited ${netProceeds} credits.`;
-  if (dust <= 0) return base;
-  return `${base} Dust assessed: ${dust} credit${dust === 1 ? "" : "s"} retained by the market due to whole-share rounding.`;
+  const base = t('marketDetails.saleDone', { shares: data.sharesSold, credits: netProceeds });
+  return dust > 0 ? `${base} ${t('marketDetails.saleDust', { credits: dust })}` : base;
 }
 
 const EMPTY_MC_SHARES = { yesSharesOwned: 0, noSharesOwned: 0, value: 0, yesSellableValue: 0, noSellableValue: 0 };
@@ -1103,7 +1103,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
           color: MUTED2,
         }}
       >
-        Calculating sale preview...
+        {t('marketDetails.saleCalculating')}
       </div>
     );
   if (quoteError)
@@ -1122,6 +1122,11 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
       </div>
     );
   if (!quote) return null;
+
+  const dust = Number(quote.dust) || 0;
+  const note = quote.allowed
+    ? (dust > 0 ? t('marketDetails.saleDust', { credits: dust }) : '')
+    : t('marketDetails.saleDustTooHigh', { credits: dust });
 
   const panelColor = quote.allowed
     ? { border: "rgba(186,214,89,0.3)", bg: "rgba(186,214,89,0.07)" }
@@ -1147,7 +1152,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
         }}
       >
         <span style={{ font: `700 13px ${FONT_BODY}`, color: TEXT }}>
-          Sale Preview
+          {t('marketDetails.salePreview')}
         </span>
         <span
           style={{
@@ -1158,7 +1163,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
             padding: "2px 8px",
           }}
         >
-          {quote.allowed ? "Allowed" : "Adjust amount"}
+          {t(quote.allowed ? 'marketDetails.saleAllowed' : 'marketDetails.saleAdjust')}
         </span>
       </div>
       <div
@@ -1168,7 +1173,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
           font: `600 12px ${FONT_BODY}`,
         }}
       >
-        <span style={{ color: MUTED2 }}>Sale order</span>
+        <span style={{ color: MUTED2 }}>{t('marketDetails.saleOrder')}</span>
         <span style={{ color: TEXT }}>{quote.requestedCredits}</span>
       </div>
       <div
@@ -1178,7 +1183,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
           font: `600 12px ${FONT_BODY}`,
         }}
       >
-        <span style={{ color: MUTED2 }}>Credits received</span>
+        <span style={{ color: MUTED2 }}>{t('marketDetails.saleCredits')}</span>
         <span style={{ color: "#C6E06C" }}>
           {quote.netProceeds ?? quote.saleValue}
         </span>
@@ -1200,12 +1205,12 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
           font: `600 12px ${FONT_BODY}`,
         }}
       >
-        <span style={{ color: MUTED2 }}>Value per share</span>
+        <span style={{ color: MUTED2 }}>{t('marketDetails.saleValuePerShare')}</span>
         <span style={{ color: TEXT }}>{quote.valuePerShare}</span>
       </div>
-      {quote.message && (
+      {note && (
         <div style={{ font: `500 11px ${FONT_BODY}`, color: MUTED2 }}>
-          {quote.message}
+          {note}
         </div>
       )}
       {!quote.allowed && quote.suggestedAmounts?.length > 0 && (
@@ -1217,7 +1222,7 @@ function MCSellQuotePanel({ quote, quoteError, isLoading, onSelectAmount }) {
               marginBottom: "6px",
             }}
           >
-            TRY A VALID AMOUNT
+            {t('marketDetails.saleTryAmount')}
           </div>
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
             {quote.suggestedAmounts.map((s) => (
@@ -1290,11 +1295,7 @@ function MultiChoiceTradePanel({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const sideLabel = (o) => {
-    const custom = o === "YES" ? yesLabel : noLabel;
-    const key = o === "YES" ? "yes" : "no";
-    return !custom || custom.toLowerCase() === key ? t(`activity.${key}`) : custom;
-  };
+  const sideLabel = (o) => displaySideLabel(o, o === "YES" ? yesLabel : noLabel);
   const { login } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
@@ -1455,7 +1456,7 @@ function MultiChoiceTradePanel({
           saleData,
           token,
           (data) => {
-            toast.success(buildMCSaleSuccessMessage(data));
+            toast.success(buildMCSaleSuccessMessage(data, t));
             setSellShares(EMPTY_MC_SHARES);
             setPositionTick((n) => n + 1);
             setSellAmount(1);
@@ -1518,7 +1519,7 @@ function MultiChoiceTradePanel({
         setSubmitting(false);
         const msg = err.reason === "INSUFFICIENT_BALANCE"
           ? t("marketDetails.insufficientBalance", "Not enough credits for this bet.")
-          : err.message || "Error placing bet.";
+          : err.message || t("marketDetails.betError");
         setError(msg);
       },
     );
@@ -1602,20 +1603,7 @@ function MultiChoiceTradePanel({
             onClick={() => {}}
           />
         ))}
-        <div
-          style={{
-            marginTop: "8px",
-            padding: "16px",
-            borderRadius: "14px",
-            background: "rgba(255,193,7,0.07)",
-            border: "1px solid rgba(255,193,7,0.22)",
-            textAlign: "center",
-            font: `600 13px ${FONT_BODY}`,
-            color: "#ffc107",
-          }}
-        >
-          Market closed — awaiting resolution
-        </div>
+        <ClosedNotice />
       </div>
     );
   }
@@ -1915,16 +1903,7 @@ function MultiChoiceTradePanel({
               {t('marketDetails.selectOption')}
             </div>
           ) : sellSharesLoading ? (
-            <div
-              style={{
-                textAlign: "center",
-                font: `500 13px ${FONT_BODY}`,
-                color: MUTED2,
-                padding: "16px 0",
-              }}
-            >
-              {t('marketDetails.loadingPositions')}
-            </div>
+            <LoadingSpinner size={32} className="py-4" />
           ) : sellShares.yesSharesOwned < 1 && sellShares.noSharesOwned < 1 ? (
             <div
               style={{
@@ -2242,7 +2221,73 @@ function parseMatchTeams(title, answers) {
   return null;
 }
 
-function MatchBanner({ title, answers, startsAt, isMobile }) {
+/** Goals inputs shown in the banner to whoever can load the score. */
+function ScoreEditor({ teams, match, isMobile, onDone }) {
+  const { t } = useTranslation();
+  const [home, setHome] = useState(String(match.homeScore ?? 0));
+  const [away, setAway] = useState(String(match.awayScore ?? 0));
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setFailed(false);
+    try {
+      const group = await updateMarketGroupScore({
+        groupId: match.groupId,
+        token: match.token,
+        homeScore: Number(home),
+        awayScore: Number(away),
+      });
+      match.onSaved(group);
+      onDone();
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
+  };
+
+  const goalsInput = (team, value, setValue, autoFocus) => (
+    <input
+      type="text"
+      inputMode="numeric"
+      required
+      autoFocus={autoFocus}
+      aria-label={t("marketDetails.goalsOf", { team })}
+      value={value}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 2))}
+      className="h-10 w-12 rounded-lg border border-white/15 bg-white/[0.04] text-center text-white focus:border-white/40 focus:outline-none"
+      style={{ font: `700 ${isMobile ? "18px" : "20px"} ${FONT_HEAD}` }}
+    />
+  );
+
+  return (
+    <form onSubmit={save} className="flex flex-col items-center gap-2">
+      <div className="flex items-center gap-2">
+        {goalsInput(teams[0], home, setHome, true)}
+        <span style={{ color: MUTED }}>-</span>
+        {goalsInput(teams[1], away, setAway, false)}
+      </div>
+      <div className="flex items-center gap-1" style={{ font: `600 12px ${FONT_BODY}` }}>
+        <button type="submit" disabled={saving} className="rounded-full bg-white px-3 py-1.5 text-[#0b0f1a] disabled:opacity-50">
+          {t("marketDetails.saveScore")}
+        </button>
+        <button type="button" onClick={onDone} disabled={saving} className="rounded-full px-3 py-1.5 text-white/70 hover:text-white">
+          {t("marketDetails.cancelScore")}
+        </button>
+      </div>
+      {failed && (
+        <span role="alert" style={{ font: `500 11px ${FONT_BODY}`, color: "#FF5A5F" }}>
+          {t("marketDetails.scoreError")}
+        </span>
+      )}
+    </form>
+  );
+}
+
+function MatchBanner({ title, answers, startsAt, isMobile, match }) {
   const { t } = useTranslation();
   // Re-render every second so the estimated match clock keeps moving.
   const [clockNow, setClockNow] = useState(() => Date.now());
@@ -2250,6 +2295,7 @@ function MatchBanner({ title, answers, startsAt, isMobile }) {
     const id = setInterval(() => setClockNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+  const [editingScore, setEditingScore] = useState(false);
   const teams = parseMatchTeams(title, answers);
   if (!teams) return null;
 
@@ -2275,6 +2321,18 @@ function MatchBanner({ title, answers, startsAt, isMobile }) {
   const isFinal = (answers || []).some((a) => a.market?.market?.isResolved);
   const isLive = !isFinal && hasDate && matchDay.getTime() <= clockNow;
   const liveClock = isLive ? matchClock(matchDay, clockNow) : null;
+  const hasScore = match?.homeScore != null && match?.awayScore != null;
+  const canScore = !!match?.canEdit && new Date(match.startsAt).getTime() <= clockNow;
+  const scoreLine = (
+    <span key="score" style={{
+      font: `700 ${isMobile ? "20px" : "24px"} ${FONT_HEAD}`,
+      color: TEXT,
+      letterSpacing: ".02em",
+      fontVariantNumeric: "tabular-nums",
+    }}>
+      {match?.homeScore ?? 0} - {match?.awayScore ?? 0}
+    </span>
+  );
   const winnerLabel = (answers || []).find(
     (a) => a.market?.market?.isResolved && String(a.market?.market?.resolutionResult || "").toUpperCase() === "YES",
   )?.answerLabel;
@@ -2370,22 +2428,21 @@ function MatchBanner({ title, answers, startsAt, isMobile }) {
         gap: "2px",
         flexShrink: 0,
       }}>
-        {isFinal ? (
-          <span style={{ font: `600 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`, color: TEXT }}>
-            {t("marketDetails.matchFinished")}
-          </span>
+        {canScore && editingScore ? (
+          <ScoreEditor teams={teams} match={match} isMobile={isMobile} onDone={() => setEditingScore(false)} />
+        ) : isFinal ? (
+          <>
+            {hasScore && scoreLine}
+            <span style={{
+              font: `600 ${hasScore ? "11px" : isMobile ? "13px" : "15px"} ${FONT_BODY}`,
+              color: hasScore ? MUTED : TEXT,
+            }}>
+              {t("marketDetails.matchFinished")}
+            </span>
+          </>
         ) : isLive ? (
           <>
-            {/* PLACEHOLDER: there is no score in the backend yet, so it shows
-                0 - 0 until an admin can update it (see MVP-PENDIENTES.md). */}
-            <span style={{
-              font: `700 ${isMobile ? "20px" : "24px"} ${FONT_HEAD}`,
-              color: TEXT,
-              letterSpacing: ".02em",
-              fontVariantNumeric: "tabular-nums",
-            }}>
-              0 - 0
-            </span>
+            {scoreLine}
             {liveClock ? (
               <span style={{
                 font: `600 ${isMobile ? "10px" : "11px"} ${FONT_BODY}`,
@@ -2413,6 +2470,17 @@ function MatchBanner({ title, answers, startsAt, isMobile }) {
           </>
         ) : (
           <span style={{ font: `700 ${isMobile ? "13px" : "15px"} ${FONT_BODY}`, color: MUTED }}>VS</span>
+        )}
+        {canScore && !editingScore && (
+          <button
+            type="button"
+            onClick={() => setEditingScore(true)}
+            className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-white/80 transition hover:border-white/30 hover:text-white"
+            style={{ font: `600 11px ${FONT_BODY}` }}
+          >
+            <Pencil size={11} aria-hidden="true" />
+            {t("marketDetails.editScore")}
+          </button>
         )}
       </div>
 
@@ -2694,6 +2762,7 @@ function MarketLayout({
   onActivityIdx,
   resolveAnswers,
   resolveGroupId,
+  match,
   skeleton = false,
   previewVolume,
   previewOptions,
@@ -2745,7 +2814,7 @@ function MarketLayout({
         }}
       >
         <Link
-          to="/new-markets"
+          to="/markets"
           style={{
             color: COLOR.accent,
             textDecoration: "none",
@@ -2763,16 +2832,8 @@ function MarketLayout({
         </Link>
       </div>
 
-      {/* Resolution alert */}
-      {resolveAnswers ? (
-        <GroupResolutionAlert options={resolveAnswers} />
-      ) : (
-        <ResolutionAlert
-          isResolved={market?.isResolved}
-          resolutionResult={market?.resolutionResult}
-          market={market}
-        />
-      )}
+      {/* A yes/no market shows its result in the trade panel instead. */}
+      {resolveAnswers && <GroupResolutionAlert options={resolveAnswers} />}
 
       {/* ── Header ── */}
       <div style={{ marginBottom: isMobile ? "20px" : "24px" }}>
@@ -2927,11 +2988,11 @@ function MarketLayout({
             paddingBottom: "2px",
           }}
         >
-          {[{ slug: null, name: t('filters.allEvents', 'All Events'), to: "/new-markets" }]
+          {[{ slug: null, name: t('filters.allEvents', 'All Events'), to: "/markets" }]
             .concat(allTags.map((tag) => {
               const slug = tag.slug || tag.Slug;
               const name = tag.displayName || tag.DisplayName || slug;
-              return { slug, name, to: `/new-markets?league=${encodeURIComponent(name)}` };
+              return { slug, name, to: `/markets?league=${encodeURIComponent(name)}` };
             }))
             .map(({ slug, name, to }) => {
               const isActive = slug != null && marketTagSlugs.includes(slug);
@@ -2985,7 +3046,7 @@ function MarketLayout({
           >
             {/* All Events link */}
             <Link
-              to="/new-markets"
+              to="/markets"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -3024,7 +3085,7 @@ function MarketLayout({
               return (
                 <Link
                   key={slug}
-                  to={`/new-markets?league=${encodeURIComponent(name)}`}
+                  to={`/markets?league=${encodeURIComponent(name)}`}
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -3071,8 +3132,9 @@ function MarketLayout({
           <MatchBanner
             title={title}
             answers={answers}
-            startsAt={demoKickoffFor(market?.id) || market?.resolutionDateTime}
+            startsAt={demoKickoffFor(market?.id) || match?.startsAt || market?.resolutionDateTime}
             isMobile={isMobile}
+            match={match}
           />
 
           <div style={HAIRLINE} />
@@ -3085,7 +3147,7 @@ function MarketLayout({
           </div>
 
           {/* Description — editorial style */}
-          {market?.description ? (
+          {displayMarketDescription(market?.description) ? (
             <div style={{ padding: isMobile ? "0" : "0 4px" }}>
               <div style={{
                 font: `700 11px ${FONT_BODY}`,
@@ -3101,7 +3163,7 @@ function MarketLayout({
                 color: "#b7c6d6",
                 maxWidth: "65ch",
               }}>
-                {market.description}
+                {displayMarketDescription(market.description)}
               </p>
             </div>
           ) : skeleton && market?.description === undefined ? (
@@ -3195,6 +3257,7 @@ function MultiChoiceLayout({
   isMobile,
   preview,
 }) {
+  const { usertype } = useAuth();
   const [groupData, setGroupData] = useState(null);
   const [groupLoading, setGroupLoading] = useState(true);
   const loadedGroupRef = useRef(null);
@@ -3295,6 +3358,22 @@ function MultiChoiceLayout({
     isResolved: !!a.market?.market?.isResolved,
     resolutionResult: a.market?.market?.resolutionResult,
   }));
+  // Only groups with a kick-off are matches and carry a score.
+  const group = groupData?.group;
+  const match = group?.startsAt
+    ? {
+        groupId: group.id,
+        token,
+        startsAt: group.startsAt,
+        homeScore: group.homeScore,
+        awayScore: group.awayScore,
+        canEdit:
+          !!token &&
+          (String(usertype || "").toUpperCase() === "ADMIN" ||
+            String(username || "").trim() === String(stewardUsername || "").trim()),
+        onSaved: (saved) => setGroupData((current) => (current ? { ...current, group: saved } : current)),
+      }
+    : undefined;
   const groupCanResolve = isGrouped
     ? String(username || "").trim() === String(stewardUsername || "").trim() &&
       resolveAnswers.some((a) => !a.isResolved)
@@ -3348,8 +3427,8 @@ function MultiChoiceLayout({
       data={probabilityChanges}
       currentProbability={0.5}
       closeDateTime={market?.resolutionDateTime}
-      yesLabel={market?.yesLabel || "Yes"}
-      noLabel={market?.noLabel || "No"}
+      yesLabel={displaySideLabel("yes", market?.yesLabel)}
+      noLabel={displaySideLabel("no", market?.noLabel)}
     />
   );
 
@@ -3371,6 +3450,7 @@ function MultiChoiceLayout({
       loading={groupLoading}
       resolveAnswers={isGrouped ? resolveAnswers : undefined}
       resolveGroupId={isGrouped ? groupId : undefined}
+      match={match}
       chartContent={chartContent}
       tradePanelContent={tradePanelContent}
       // Until the group loads, the card's options keep the banner and
@@ -3938,8 +4018,8 @@ function BinaryLayout({
   const stewardUsername = stewardUsernameFor(safeMarket, creatorUsername);
   const yesPct = Math.round(currentProbability * 100);
   const noPct = 100 - yesPct;
-  const yesLabel = safeMarket.yesLabel || "Yes";
-  const noLabel = safeMarket.noLabel || "No";
+  const yesLabel = displaySideLabel("yes", safeMarket.yesLabel);
+  const noLabel = displaySideLabel("no", safeMarket.noLabel);
   const isMarketOpen =
     !safeMarket.isResolved &&
     safeMarket.resolutionDateTime &&
@@ -4085,6 +4165,7 @@ function BinaryTradePanelContent({
 
 // ─── Resolved panel ───────────────────────────────────────────────────────────
 function ResolvedPanel({ result, yesLabel, noLabel, yesPct, noPct }) {
+  const { t } = useTranslation();
   const isYes = result?.toUpperCase() === "YES";
   const isNA =
     result?.toUpperCase() === "N/A" || result?.toUpperCase() === "NA";
@@ -4122,14 +4203,14 @@ function ResolvedPanel({ result, yesLabel, noLabel, yesPct, noPct }) {
             color: winColor,
           }}
         >
-          MARKET RESOLVED
+          {t(isNA ? 'marketDetails.resolvedTitle' : 'marketDetails.resolvedWinnerIs')}
         </span>
         <span style={{ font: `800 32px ${FONT_HEAD}`, color: winColor }}>
           {winLabel}
         </span>
-        <span style={{ font: `500 12px ${FONT_BODY}`, color: MUTED3 }}>
-          {isNA ? "Cancelled — bets refunded" : `${winLabel} won`}
-        </span>
+        {isNA && (
+          <span style={{ font: `500 13px ${FONT_BODY}`, color: MUTED2 }}>{t('marketDetails.resolvedRefunded')}</span>
+        )}
       </div>
       <div style={{ display: "flex", gap: "9px" }}>
         {[
@@ -4179,8 +4260,19 @@ function ResolvedPanel({ result, yesLabel, noLabel, yesPct, noPct }) {
           color: MUTED3,
         }}
       >
-        Payouts have been credited automatically
+        {t('marketDetails.resolvedPayouts')}
       </div>
+    </div>
+  );
+}
+
+// Shown in place of the trade form between the close and the result.
+function ClosedNotice() {
+  const { t } = useTranslation();
+  return (
+    <div style={{ padding: "16px 0", textAlign: "center" }}>
+      <div style={{ font: `600 15px ${FONT_BODY}`, color: TEXT }}>{t('marketDetails.closedTitle')}</div>
+      <div style={{ marginTop: "4px", font: `400 13px/1.5 ${FONT_BODY}`, color: MUTED2 }}>{t('marketDetails.closedBody')}</div>
     </div>
   );
 }
@@ -4189,34 +4281,7 @@ function ResolvedPanel({ result, yesLabel, noLabel, yesPct, noPct }) {
 function ClosedPanel({ yesLabel, noLabel, yesPct, noPct }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <div
-        style={{
-          borderRadius: "14px",
-          padding: "20px 16px",
-          background: "rgba(255,193,7,0.08)",
-          border: "1px solid rgba(255,193,7,0.25)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "6px",
-        }}
-      >
-        <span
-          style={{
-            font: `700 11px ${FONT_BODY}`,
-            letterSpacing: ".1em",
-            color: "#ffc107",
-          }}
-        >
-          MARKET CLOSED
-        </span>
-        <span style={{ font: `800 20px ${FONT_HEAD}`, color: "#eaf0f7" }}>
-          Awaiting resolution
-        </span>
-        <span style={{ font: `500 12px ${FONT_BODY}`, color: MUTED3 }}>
-          The market steward needs to resolve this
-        </span>
-      </div>
+      <ClosedNotice />
       <div style={{ display: "flex", gap: "9px" }}>
         {[
           { label: yesLabel, pct: yesPct, color: YES_TEXT },
@@ -4372,8 +4437,8 @@ function TradePanelPreview({ preview, marketId, token, isLoggedIn, username }) {
     panel = (
       <BinaryTradePanelContent
         safeMarket={preview.market}
-        yesLabel={preview.market?.yesLabel || "Yes"}
-        noLabel={preview.market?.noLabel || "No"}
+        yesLabel={displaySideLabel("yes", preview.market?.yesLabel)}
+        noLabel={displaySideLabel("no", preview.market?.noLabel)}
         yesPct={yesPct}
         noPct={100 - yesPct}
         isMarketOpen={previewIsOpen(preview)}

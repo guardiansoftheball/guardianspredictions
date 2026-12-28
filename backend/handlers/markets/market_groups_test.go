@@ -363,3 +363,41 @@ func TestMarketGroupLeaderboardHandlerReturnsGroupedLeaderboardRows(t *testing.T
 		t.Fatalf("unexpected freshness metadata: %+v", response.Result.Freshness)
 	}
 }
+
+type scoreServiceMock struct {
+	*MockService
+	home, away int
+}
+
+func (m *scoreServiceMock) UpdateMarketGroupScore(_ context.Context, groupID int64, _ string, homeScore int, awayScore int) (*dmarkets.MarketGroup, error) {
+	m.home, m.away = homeScore, awayScore
+	return &dmarkets.MarketGroup{ID: groupID, HomeScore: &homeScore, AwayScore: &awayScore}, nil
+}
+
+func TestUpdateMarketGroupScoreHandler(t *testing.T) {
+	for _, tc := range []struct {
+		body string
+		want int
+	}{
+		{`{"homeScore":1,"awayScore":0}`, http.StatusOK},
+		{`{"homeScore":1}`, http.StatusBadRequest},
+		{`{"homeScore":1.5,"awayScore":0}`, http.StatusBadRequest},
+	} {
+		service := &scoreServiceMock{MockService: &MockService{}}
+		req := mux.SetURLVars(
+			httptest.NewRequest(http.MethodPatch, "/v0/market-groups/9/score", strings.NewReader(tc.body)),
+			map[string]string{"id": "9"},
+		)
+		rec := httptest.NewRecorder()
+		NewHandler(service, lifecycleAuthMock{
+			user: &dusers.User{Username: "moderator", UserType: string(dusers.UserTypeModerator)},
+		}, nil).UpdateMarketGroupScore(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("%s: status %d, want %d (%s)", tc.body, rec.Code, tc.want, rec.Body.String())
+		}
+		// Zero goals must be sent: absent means the score was never loaded.
+		if tc.want == http.StatusOK && !strings.Contains(rec.Body.String(), `"awayScore":0`) {
+			t.Fatalf("missing away score in %s", rec.Body.String())
+		}
+	}
+}

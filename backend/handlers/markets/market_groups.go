@@ -40,6 +40,10 @@ type marketGroupAnswerAdditionService interface {
 	UpdateMarketGroupAnswerAdditionSettings(ctx context.Context, groupID int64, actorUsername string, enabled bool) (*dmarkets.MarketGroup, error)
 }
 
+type marketGroupScoreService interface {
+	UpdateMarketGroupScore(ctx context.Context, groupID int64, actorUsername string, homeScore int, awayScore int) (*dmarkets.MarketGroup, error)
+}
+
 // CreateMarketGroup handles POST /v0/market-groups.
 func (h *Handler) CreateMarketGroup(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -82,6 +86,7 @@ func (h *Handler) CreateMarketGroup(w http.ResponseWriter, r *http.Request) {
 		AnswerLabels:               sanitizedReq.AnswerLabels,
 		TagSlugs:                   sanitizedReq.TagSlugs,
 		AutoApproveAnswerAdditions: sanitizedReq.AutoApproveAnswerAdditions,
+		StartsAt:                   sanitizedReq.StartsAt,
 	}, user.Username)
 	if err != nil {
 		writeCreateError(w, err)
@@ -368,6 +373,44 @@ func (h *Handler) UpdateMarketGroupAnswerAdditionSettings(w http.ResponseWriter,
 		return
 	}
 	group, err := svc.UpdateMarketGroupAnswerAdditionSettings(r.Context(), groupID, user.Username, req.AutoApproveAnswerAdditions)
+	if err != nil {
+		writeMarketGroupDetailsError(w, err)
+		return
+	}
+	_ = writeJSON(w, http.StatusOK, marketGroupToResponse(group))
+}
+
+// UpdateMarketGroupScore handles PATCH /v0/market-groups/{id}/score.
+func (h *Handler) UpdateMarketGroupScore(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPatch {
+		writeMethodNotAllowed(w)
+		return
+	}
+	if h.auth == nil {
+		writeInternalError(w)
+		return
+	}
+	svc, ok := h.service.(marketGroupScoreService)
+	if !ok {
+		writeInternalError(w)
+		return
+	}
+	groupID, err := parseMarketGroupIDFromRequest(r)
+	if err != nil {
+		writeInvalidRequest(w)
+		return
+	}
+	user, authErr := h.auth.CurrentUser(r)
+	if authErr != nil {
+		writeAuthError(w, authErr)
+		return
+	}
+	var req dto.MarketGroupScoreRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.HomeScore == nil || req.AwayScore == nil {
+		writeInvalidRequest(w)
+		return
+	}
+	group, err := svc.UpdateMarketGroupScore(r.Context(), groupID, user.Username, *req.HomeScore, *req.AwayScore)
 	if err != nil {
 		writeMarketGroupDetailsError(w, err)
 		return
@@ -761,6 +804,9 @@ func marketGroupToResponse(group *dmarkets.MarketGroup) *dto.MarketGroupResponse
 		RejectionReason:            group.RejectionReason,
 		ResolutionDateTime:         group.ResolutionDateTime,
 		AutoApproveAnswerAdditions: group.AutoApproveAnswerAdditions,
+		StartsAt:                   group.StartsAt,
+		HomeScore:                  group.HomeScore,
+		AwayScore:                  group.AwayScore,
 		CreatedAt:                  group.CreatedAt,
 		UpdatedAt:                  group.UpdatedAt,
 		AnswerCount:                len(group.Members),

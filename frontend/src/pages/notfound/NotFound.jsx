@@ -58,7 +58,7 @@ const NotFound = () => {
           </Link>
 
           <Link
-            to="/new-markets"
+            to="/markets"
             className="flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 text-sm font-semibold text-white/70 hover:text-white hover:border-white/40 transition-all duration-200 hover:scale-105"
           >
             <Search size={16} />

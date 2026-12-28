@@ -25,7 +25,7 @@ import { WATCHLIST_PATH } from "../../hooks/useWatchToggle";
 import { formatMoney, formatMoneyCompact } from "../../helpers/currency";
 const NAV_LINKS = [
   { labelKey: "nav.trending", to: "/", Icon: HomeSVG },
-  { labelKey: "nav.markets", to: "/new-markets", Icon: MarketsSVG },
+  { labelKey: "nav.markets", to: "/markets", Icon: MarketsSVG },
   { labelKey: "nav.stats", to: "/stats", Icon: StatsSVG },
 ];
 
@@ -82,7 +82,7 @@ const BottomNavIcon = ({ d: Glyph }) => {
 const BOTTOM_NAV = [
   { key: "home", labelKey: "nav.home", to: "/", icon: BOTTOM_ICONS.home },
   { key: "search", labelKey: "nav.search", onClick: "search", icon: BOTTOM_ICONS.search },
-  { key: "markets", labelKey: "nav.markets", to: "/new-markets", icon: BOTTOM_ICONS.markets },
+  { key: "markets", labelKey: "nav.markets", to: "/markets", icon: BOTTOM_ICONS.markets },
   { key: "more", labelKey: "nav.more", onClick: "more", icon: BOTTOM_ICONS.more },
 ];
 
@@ -109,6 +109,7 @@ const UserChip = ({
   canModerateComments,
   onModerateComments,
   onAdminReview,
+  onAdminUsers,
   navVisible,
   t,
   i18n,
@@ -233,6 +234,7 @@ const UserChip = ({
           {(isAdmin || canCreateMarket || canModerateComments) && (
             <>
               {isAdmin && <DropdownItem icon={<AdminIcon />} label={t('nav.reviewMarkets')} active={pathname === "/admin/markets/review"} onClick={go(onAdminReview)} />}
+              {isAdmin && <DropdownItem icon={<User size={15} />} label={t('nav.manageUsers')} active={pathname.startsWith("/admin/users")} onClick={go(onAdminUsers)} />}
               {canCreateMarket && <DropdownItem icon={<CreateIcon />} label={t('nav.create')} active={pathname === "/create"} onClick={go(onCreate)} />}
               {canModerateComments && <DropdownItem icon={<FlagIcon />} label={t('nav.moderateComments')} active={pathname === "/moderation/comments"} onClick={go(onModerateComments)} />}
               <MenuDivider />
@@ -620,7 +622,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
   };
 
 
-  const activeLeague = pathname === "/new-markets" ? new URLSearchParams(location.search).get("league") : null;
+  const activeLeague = pathname === "/markets" ? new URLSearchParams(location.search).get("league") : null;
 
   const desktopNavStyle = navFixed
     ? {
@@ -745,6 +747,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
               canModerateComments={isActiveModerator}
               onModerateComments={() => history.push("/moderation/comments")}
               onAdminReview={() => history.push("/admin/markets/review")}
+              onAdminUsers={() => history.push("/admin/users")}
               navVisible={navVisible}
               t={t}
               i18n={i18n}
@@ -811,7 +814,7 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
             {marketTags.map((tag) => (
               <Link
                 key={tag}
-                to={`/new-markets?league=${encodeURIComponent(tag)}`}
+                to={`/markets?league=${encodeURIComponent(tag)}`}
                 style={rowLinkStyle(activeLeague === tag)}
               >
                 {tag}
@@ -889,6 +892,9 @@ const Navbar = ({ contentWidth = PAGE_MAX_WIDTH } = {}) => {
         <div className="flex flex-col">
           {isLoggedIn && usertype === "ADMIN" && (
             <MoreRow icon={<AdminIcon />} label={t('nav.reviewMarkets')} onClick={() => goMore("/admin/markets/review")} />
+          )}
+          {isLoggedIn && usertype === "ADMIN" && (
+            <MoreRow icon={<User size={15} />} label={t('nav.manageUsers')} onClick={() => goMore("/admin/users")} />
           )}
           {isLoggedIn && canCreateMarket && (
             <MoreRow icon={<CreateIcon />} label={t('nav.create')} onClick={() => goMore("/create")} />

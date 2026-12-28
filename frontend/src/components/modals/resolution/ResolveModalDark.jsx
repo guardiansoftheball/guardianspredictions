@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { X } from "lucide-react";
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { resolveMarket, resolveMarketGroup } from './ResolveUtils';
-import { useMarketLabels } from '../../../hooks/useMarketLabels';
+import { displayAnswerLabel, displaySideLabel } from '../../../helpers/answerLabels';
 import { FONT, FONT_HEAD, COLOR } from '../../../styles/darkTokens';
 import { getOptionTheme } from '../../../styles/optionThemes';
 
@@ -22,6 +23,7 @@ const NO_TEXT   = COLOR.noText;
 // Per-option mode is only a fallback for groups where an option was already
 // resolved on its own — the backend then rejects whole-group resolution.
 const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupId, defaultMarketId }) => {
+    const { t } = useTranslation();
     const [open, setOpen]         = useState(false);
     const [selected, setSelected] = useState(null); // 'YES' | 'NO'
     const [submitting, setSubmitting] = useState(false);
@@ -33,7 +35,10 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
     const target = isGroup ? answers.find(a => String(a.marketId) === String(targetId)) : null;
     const targetMarketId = isGroup ? target?.marketId : marketId;
 
-    const { yesLabel, noLabel } = useMarketLabels(isGroup ? target?.market : market);
+    const labelsOf = isGroup ? target?.market : market;
+    const yesLabel = displaySideLabel('yes', labelsOf?.yesLabel);
+    const noLabel = displaySideLabel('no', labelsOf?.noLabel);
+    const targetLabel = target ? displayAnswerLabel(target.label) : '';
 
     const handleOpen = () => {
         setSelected(null);
@@ -58,7 +63,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
 
     const handleConfirm = () => {
         if (winnerMode) {
-            if (!target) { setError('Select the winning option first.'); return; }
+            if (!target) { setError(t('resolveMarket.pickWinner')); return; }
             setSubmitting(true);
             setError('');
             resolveMarketGroup(groupId, token, { mode: 'exclusive_yes', winningMarketId: Number(target.marketId) })
@@ -66,12 +71,12 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                     setOpen(false);
                     onResolved?.();
                 })
-                .catch(err => setError(err.message || 'Failed to resolve grouped market.'))
+                .catch(err => setError(err.message || t('resolveMarket.failed')))
                 .finally(() => setSubmitting(false));
             return;
         }
-        if (!selected) { setError('Select an outcome first.'); return; }
-        if (!targetMarketId) { setError('Select an option first.'); return; }
+        if (!selected) { setError(t('resolveMarket.pickOutcome')); return; }
+        if (!targetMarketId) { setError(t('resolveMarket.pickOption')); return; }
         setSubmitting(true);
         setError('');
         resolveMarket(targetMarketId, token, selected)
@@ -79,7 +84,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                 setOpen(false);
                 onResolved?.();
             })
-            .catch(err => setError(err.message || 'Failed to resolve market.'))
+            .catch(err => setError(err.message || t('resolveMarket.failed')))
             .finally(() => setSubmitting(false));
     };
 
@@ -110,7 +115,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                     whiteSpace: 'nowrap',
                 }}
             >
-                Resolve
+                {t('resolveMarket.open')}
             </button>
 
             {/* Portal — renders in document.body, above everything including charts */}
@@ -142,9 +147,9 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                         {/* Header */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <div>
-                                <div style={{ font: `800 18px ${FONT_HEAD}`, color: TEXT }}>Resolve Market</div>
+                                <div style={{ font: `800 18px ${FONT_HEAD}`, color: TEXT }}>{t('resolveMarket.title')}</div>
                                 <div style={{ font: `500 12px ${FONT}`, color: MUTED, marginTop: '3px' }}>
-                                    This action is irreversible
+                                    {t('resolveMarket.irreversible')}
                                 </div>
                             </div>
                             <button
@@ -165,7 +170,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                         {isGroup && (
                             <div>
                                 <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.07em', color: MUTED2, marginBottom: '10px' }}>
-                                    {winnerMode ? 'WHICH OPTION WON?' : 'SELECT OPTION'}
+                                    {winnerMode ? t('resolveMarket.whoWon') : t('resolveMarket.pickOption')}
                                 </div>
                                 {!winnerMode && (
                                     <div style={{
@@ -173,10 +178,10 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                         padding: '8px 10px', borderRadius: '8px',
                                         background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.10)',
                                     }}>
-                                        An option was already resolved on its own, so the group can&apos;t be resolved in one step. Resolve the remaining options one by one.
+                                        {t('resolveMarket.oneByOne')}
                                     </div>
                                 )}
-                                <div role="radiogroup" aria-label={winnerMode ? 'Winning option' : 'Option to resolve'} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                <div role="radiogroup" aria-label={winnerMode ? t('resolveMarket.whoWon') : t('resolveMarket.pickOption')} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                     {answers.map((a, idx) => {
                                         const active = String(a.marketId) === String(targetId);
                                         const theme = getOptionTheme(idx, answers.length);
@@ -202,13 +207,13 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                                                     <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: theme.color, flexShrink: 0, opacity: a.isResolved ? 0.4 : 1 }} />
                                                     <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                        {a.label}
+                                                        {displayAnswerLabel(a.label)}
                                                     </span>
                                                 </span>
                                                 <span style={{ font: `600 11px ${FONT}`, color: MUTED2, flexShrink: 0 }}>
                                                     {a.isResolved
-                                                        ? `Resolved ${a.resolutionResult || ''}`.trim()
-                                                        : active ? (winnerMode ? 'Winner' : 'Selected') : ''}
+                                                        ? t('resolveMarket.resolvedAs', { result: ['YES', 'NO'].includes(String(a.resolutionResult).toUpperCase()) ? displaySideLabel(a.resolutionResult) : (a.resolutionResult || '') })
+                                                        : active ? t(winnerMode ? 'resolveMarket.winner' : 'resolveMarket.selected') : ''}
                                                 </span>
                                             </button>
                                         );
@@ -217,8 +222,8 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                 {winnerMode && (
                                     <div style={{ font: `500 12px ${FONT}`, color: MUTED, marginTop: '10px' }}>
                                         {target
-                                            ? `${target.label} resolves YES. Every other option resolves NO automatically.`
-                                            : 'The winner resolves YES and every other option resolves NO automatically.'}
+                                            ? t('resolveMarket.winnerNote', { option: targetLabel })
+                                            : t('resolveMarket.winnerHint')}
                                     </div>
                                 )}
                             </div>
@@ -228,7 +233,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                         {!winnerMode && (
                         <div style={isGroup && !target ? { opacity: 0.4, pointerEvents: 'none' } : undefined}>
                             <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.07em', color: MUTED2, marginBottom: '10px' }}>
-                                SELECT OUTCOME
+                                {t('resolveMarket.pickOutcome')}
                             </div>
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 <button
@@ -245,7 +250,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                         {yesLabel}
                                     </span>
                                     <span style={{ font: `600 11px ${FONT}`, color: MUTED2 }}>
-                                        Resolves YES
+                                        {t('resolveMarket.paysYes')}
                                     </span>
                                 </button>
 
@@ -263,7 +268,7 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                                         {noLabel}
                                     </span>
                                     <span style={{ font: `600 11px ${FONT}`, color: MUTED2 }}>
-                                        Resolves NO
+                                        {t('resolveMarket.paysNo')}
                                     </span>
                                 </button>
                             </div>
@@ -300,12 +305,12 @@ const ResolveModalDark = ({ marketId, token, market, onResolved, answers, groupI
                             }}
                         >
                             {submitting
-                                ? 'Resolving...'
+                                ? t('resolveMarket.resolving')
                                 : winnerMode
-                                    ? (target ? `Confirm — ${target.label} wins` : 'Select the winning option')
+                                    ? (target ? t('resolveMarket.confirmWinner', { option: targetLabel }) : t('resolveMarket.pickWinner'))
                                     : selected
-                                        ? `Confirm — Resolve ${target ? `${target.label}: ` : ''}${selected === 'YES' ? yesLabel : noLabel}`
-                                        : 'Select an outcome'}
+                                        ? t('resolveMarket.confirmOutcome', { outcome: `${target ? `${targetLabel}: ` : ''}${selected === 'YES' ? yesLabel : noLabel}` })
+                                        : t('resolveMarket.pickOutcome')}
                         </button>
                     </div>
                 </div>,

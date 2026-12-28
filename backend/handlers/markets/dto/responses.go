@@ -79,6 +79,9 @@ type MarketGroupResponse struct {
 	RejectionReason            string     `json:"rejectionReason,omitempty"`
 	ResolutionDateTime         time.Time  `json:"resolutionDateTime"`
 	AutoApproveAnswerAdditions bool       `json:"autoApproveAnswerAdditions"`
+	StartsAt                   *time.Time `json:"startsAt,omitempty"`
+	HomeScore                  *int       `json:"homeScore,omitempty"`
+	AwayScore                  *int       `json:"awayScore,omitempty"`
 	CreatedAt                  time.Time  `json:"createdAt"`
 	UpdatedAt                  time.Time  `json:"updatedAt"`
 	AnswerCount                int        `json:"answerCount"`

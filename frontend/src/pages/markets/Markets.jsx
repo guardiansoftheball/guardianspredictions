@@ -85,7 +85,7 @@ const TopicNav = ({ topicPins = [] }) => {
         <nav className="mb-5 overflow-x-auto border-b border-gray-800 pb-3" aria-label="Market topics">
             <div className="flex min-w-max items-center gap-2">
                 <Link
-                    to="/markets"
+                    to="/old/markets"
                     className="rounded-full border border-sky-500/50 bg-sky-950/40 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:border-sky-300/70 hover:bg-sky-900/50 hover:text-white"
                 >
                     Markets

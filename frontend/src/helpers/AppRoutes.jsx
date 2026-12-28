@@ -23,6 +23,7 @@ import NewHome from '../pages/newhome/NewHome';
 import NewMarkets from '../pages/newmarkets/NewMarkets';
 import TestMarketDetails from '../pages/testmarketdetails/TestMarketDetails';
 import TestAdminMarketsReview from '../pages/testadminmarketsreview/TestAdminMarketsReview';
+import AdminUsersPage from '../pages/adminusers/AdminUsersPage';
 import TestAdminCreate from '../pages/testadmincreate/TestAdminCreate';
 import NewProfile from '../pages/newprofile/NewProfile';
 import useFrontendConfig from '../hooks/useFrontendConfig';
@@ -48,6 +49,16 @@ const AppRoutes = () => {
     )
   );
 
+  const renderAdminUsers = (defaultTab) => (
+    isLoggedIn && mustChangePassword ? (
+      <Redirect to='/changepassword' />
+    ) : isLoggedIn && auth.usertype === 'ADMIN' ? (
+      <AdminUsersPage defaultTab={defaultTab} />
+    ) : (
+      <Redirect to='/' />
+    )
+  );
+
   return (
     <Switch>
       {/* Stylepage */}
@@ -65,8 +76,17 @@ const AppRoutes = () => {
         )}
       </Route>
 
-      {/* New Markets Preview */}
-      <Route exact path='/new-markets' component={NewMarkets} />
+      {/* Old Markets - legacy UI */}
+      <Route exact path='/old/markets'>
+        {isLoggedIn && mustChangePassword ? (
+          <Redirect to='/changepassword' />
+        ) : (
+          <Markets />
+        )}
+      </Route>
+
+      {/* Former address of /markets: keeps shared links and their filters working */}
+      <Route exact path='/new-markets' render={({ location }) => <Redirect to={{ ...location, pathname: '/markets' }} />} />
 
       {/* Old Market Details - legacy UI */}
       <Route exact path='/old/markets/:marketId'>
@@ -149,7 +169,7 @@ const AppRoutes = () => {
         {isLoggedIn && mustChangePassword ? (
           <Redirect to='/changepassword' />
         ) : (
-          <Markets />
+          <NewMarkets />
         )}
       </Route>
       <Route exact path='/polls'>
@@ -214,10 +234,10 @@ const AppRoutes = () => {
         {renderAdminDashboard({ defaultTab: 'Review Markets', defaultReviewTab: 'Tags' })}
       </Route>
       <Route exact path='/admin/users'>
-        {renderAdminDashboard({ defaultTab: 'User Governance' })}
+        {renderAdminUsers('users')}
       </Route>
       <Route exact path='/admin/users/add'>
-        {renderAdminDashboard({ defaultTab: 'User Governance', defaultUserTab: 'Add User' })}
+        {renderAdminUsers('create')}
       </Route>
       <Route exact path='/moderation/comments'>
         {isLoggedIn && !mustChangePassword && (isActiveModerator || auth.usertype === 'ADMIN') ? (

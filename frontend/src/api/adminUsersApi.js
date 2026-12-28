@@ -49,6 +49,13 @@ export const listAdminUsers = ({
   });
 };
 
+export const createAdminUser = ({ token, username }) => adminRequest({
+  path: '/v0/admin/createuser',
+  token,
+  method: 'POST',
+  body: { username },
+});
+
 export const promoteUserToModerator = ({ token, username, reason }) => adminRequest({
   path: `/v0/admin/users/${encodeURIComponent(username)}/role`,
   token,

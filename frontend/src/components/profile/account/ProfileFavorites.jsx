@@ -18,7 +18,7 @@ const ProfileFavorites = () => {
       <EmptyState>
         <div className="mb-1 text-[15px] font-semibold text-white">{t("watchlist.emptyTitle")}</div>
         <div className="mx-auto max-w-xs">{t("watchlist.emptyHint")}</div>
-        <Link to="/new-markets" className="mt-4 inline-block rounded-full border border-white/20 px-5 py-2 text-[13px] text-white/80 no-underline hover:border-white/40 hover:text-white">
+        <Link to="/markets" className="mt-4 inline-block rounded-full border border-white/20 px-5 py-2 text-[13px] text-white/80 no-underline hover:border-white/40 hover:text-white">
           {t("watchlist.browse")}
         </Link>
       </EmptyState>
@@ -32,7 +32,7 @@ const ProfileFavorites = () => {
   return (
     <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 344px))" }}>
       {favorites.map((card) => (
-        // Same look as /new-markets: a faded card shell behind a transparent card.
+        // Same look as /markets: a faded card shell behind a transparent card.
         <div key={card.id} className="relative grid">
           <div className="pointer-events-none absolute inset-0 grid opacity-35" aria-hidden="true">
             <GhostCard />

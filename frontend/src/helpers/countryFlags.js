@@ -34,6 +34,16 @@ const LPF_CRESTS = {
   "liga profesional": "lpf_main", lpf: "lpf_main",
 };
 
+/** Clubs offered when creating a match, one per crest. */
+export const LPF_CLUBS = [
+  "Aldosivi", "Argentinos Juniors", "Atlético Tucumán", "Banfield", "Barracas Central",
+  "Belgrano", "Boca", "Central Córdoba", "Defensa y Justicia", "Estudiantes",
+  "Estudiantes RC", "Gimnasia", "Gimnasia Mendoza", "Huracán", "Independiente",
+  "Independiente Rivadavia", "Instituto", "Lanús", "Newell's", "Platense",
+  "Racing", "Riestra", "River", "Rosario Central", "San Lorenzo",
+  "Sarmiento", "Talleres", "Tigre", "Unión", "Vélez",
+];
+
 const crestUrl = (file) => `/teams/lpf/${file}.webp`;
 
 /** True when the URL is a club crest (draw with contain, no round crop). */

@@ -1,0 +1,25 @@
+/* Negative delays: the first frame already shows the logo partly lit. */
+.logo-loader__piece {
+  opacity: 0.18;
+  animation: logo-loader-light 1.6s ease-in-out -0.36s infinite;
+}
+
+.logo-loader__piece:nth-child(2) {
+  animation-delay: -0.18s;
+}
+
+.logo-loader__piece:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes logo-loader-light {
+  0%, 75%, 100% { opacity: 0.18; }
+  20%, 45% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader__piece {
+    animation: none;
+    opacity: 0.7;
+  }
+}

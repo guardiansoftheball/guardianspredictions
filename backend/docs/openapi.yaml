@@ -159,6 +159,7 @@ x-route-family-migration-matrix:
         - /v0/market-groups/{id}/answers
         - /v0/market-groups/{id}/answer-additions
         - /v0/market-groups/{id}/answer-addition-settings
+        - /v0/market-groups/{id}/score
         - /v0/profile/market-group-answer-additions
         - /v0/profile/market-group-answer-additions/{additionId}
         - /v0/markets/{id}/description-amendments
@@ -1200,6 +1201,74 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Unexpected answer-addition queue failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/market-groups/{id}/score:
+    patch:
+      tags: [Markets]
+      operationId: updateMarketGroupScore
+      summary: Set the score of a match
+      description: >
+        Sets the goals of each team once the match has started. Allowed for
+        admins and the group steward. The score is display data only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketGroupScoreRequest'
+      responses:
+        '200':
+          description: Score updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketGroupResponse'
+        '400':
+          description: Invalid group ID or score.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Authentication failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Authenticated user is not an admin or the group steward.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Market group not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '409':
+          description: The group is not a match or it has not started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded.
           content:
             application/json:
               schema:
@@ -6759,6 +6828,10 @@ components:
             type: string
             minLength: 1
             maxLength: 160
+        startsAt:
+          type: string
+          format: date-time
+          description: Kick-off. Makes the group a match, which needs exactly three answers (home, away, draw) and closes at this time instead of resolutionDateTime.
         tagSlugs:
           type: array
           maxItems: 5
@@ -6808,6 +6881,19 @@ components:
           type: string
           maxLength: 500
           description: Required when rejecting an answer addition.
+
+    MarketGroupScoreRequest:
+      type: object
+      required: [homeScore, awayScore]
+      properties:
+        homeScore:
+          type: integer
+          minimum: 0
+          maximum: 99
+        awayScore:
+          type: integer
+          minimum: 0
+          maximum: 99
 
     MarketGroupAnswerAdditionSettingsRequest:
       type: object
@@ -7039,6 +7125,16 @@ components:
         autoApproveAnswerAdditions:
           type: boolean
           description: Whether this group auto-approves later answer additions by active moderators.
+        startsAt:
+          type: string
+          format: date-time
+          description: Kick-off. Present only when the group is a match.
+        homeScore:
+          type: integer
+          description: Goals of the first answer's team. Absent until the score is loaded.
+        awayScore:
+          type: integer
+          description: Goals of the second answer's team. Absent until the score is loaded.
         createdAt:
           type: string
           format: date-time

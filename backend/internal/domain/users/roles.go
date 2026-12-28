@@ -109,6 +109,10 @@ func (u *User) PromoteToModerator() error {
 	if u == nil {
 		return ErrInvalidUserData
 	}
+	// For an admin this would be a demotion, and could leave the site without one.
+	if NormalizeUserType(u.UserType) == UserTypeAdmin {
+		return ErrInvalidModeratorState
+	}
 	u.UserType = string(UserTypeModerator)
 	u.ModeratorStatus = ModeratorStatusActive
 	u.ModeratorSuspensionReason = ""

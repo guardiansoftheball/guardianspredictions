@@ -44,9 +44,14 @@ type MarketGroup struct {
 	RejectionReason            string
 	ResolutionDateTime         time.Time
 	AutoApproveAnswerAdditions bool
-	CreatedAt                  time.Time
-	UpdatedAt                  time.Time
-	Members                    []MarketGroupMember
+	// StartsAt is the kick-off. Only sports matches have it.
+	StartsAt *time.Time
+	// HomeScore and AwayScore stay nil until someone loads the score.
+	HomeScore *int
+	AwayScore *int
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	Members   []MarketGroupMember
 }
 
 // CurrentStewardUsername returns the group steward, falling back to creator for
@@ -78,6 +83,9 @@ type MarketGroupCreateRequest struct {
 	AnswerLabels               []string
 	TagSlugs                   []string
 	AutoApproveAnswerAdditions bool
+	// StartsAt makes the group a match. Trading closes at kick-off, so it
+	// replaces ResolutionDateTime.
+	StartsAt *time.Time
 }
 
 type MarketGroupChildResolution struct {

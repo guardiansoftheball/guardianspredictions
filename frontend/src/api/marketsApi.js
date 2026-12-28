@@ -70,7 +70,7 @@ export const getMarketDetails = async (marketId) => {
     return await response.json();
 };
 
-export const createMarketGroup = async (marketGroupData) => {
+export const createMarketGroup = async (marketGroupData, { reasonMessages, fallbackMessage } = {}) => {
     return authenticatedApiRequest('/v0/market-groups', {
         method: 'POST',
         headers: {
@@ -83,8 +83,9 @@ export const createMarketGroup = async (marketGroupData) => {
             INSUFFICIENT_BALANCE: 'You do not have enough credit to create this market group.',
             VALIDATION_FAILED: 'Check the market group fields and try again.',
             INVALID_REQUEST: 'Check the market group fields and try again.',
+            ...reasonMessages,
         },
-        fallbackMessage: 'Market group creation failed. Please try again.',
+        fallbackMessage: fallbackMessage || 'Market group creation failed. Please try again.',
     });
 };
 
@@ -213,6 +214,18 @@ export const updateMarketGroupAnswerAdditionSettings = async ({
             RATE_LIMITED: 'Too many answer setting requests. Wait and try again.',
         },
         fallbackMessage: 'Unable to update grouped answer option settings.',
+    });
+};
+
+export const updateMarketGroupScore = async ({ groupId, token, homeScore, awayScore }) => {
+    return authenticatedApiRequest(`/v0/market-groups/${groupId}/score`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        authToken: token,
+        body: JSON.stringify({ homeScore, awayScore }),
+        fallbackMessage: 'Unable to update the score.',
     });
 };
 

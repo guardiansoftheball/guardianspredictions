@@ -26,7 +26,7 @@ const LINK_COLUMNS = [
   {
     titleKey: "footer.platform",
     links: [
-      { labelKey: "nav.markets", to: "/new-markets" },
+      { labelKey: "nav.markets", to: "/markets" },
       { labelKey: "nav.stats", to: "/stats" },
       { labelKey: "footer.faq", to: "/faq" },
     ],

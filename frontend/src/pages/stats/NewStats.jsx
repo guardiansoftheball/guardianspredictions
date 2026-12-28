@@ -392,8 +392,8 @@ const NewStats = () => {
               </div>
 
               {lbLoading && !leaderboard && (
-                <div className="flex items-center justify-center gap-3 py-12">
-                  <LoadingSpinner />
+                <div className="flex flex-col items-center justify-center gap-4 py-12">
+                  <LoadingSpinner className="" />
                   <span style={{ fontSize: '13px', color: '#8B929C' }}>{t('stats.leaderboard.computing')}</span>
                 </div>
               )}
@@ -475,8 +475,8 @@ const NewStats = () => {
             <SectionHeader icon={<ChartIcon />} title={t('stats.tabs.systemMetrics')} subtitle={t('stats.shortcuts.metricsDesc')} badge={t('stats.beta')} />
 
             {smLoading && (
-              <div className="flex items-center justify-center gap-3 py-8">
-                <LoadingSpinner />
+              <div className="flex flex-col items-center justify-center gap-4 py-8">
+                <LoadingSpinner className="" />
                 <span style={{ fontSize: '13px', color: '#8B929C' }}>{t('stats.metrics.computing')}</span>
               </div>
             )}
@@ -593,8 +593,8 @@ const NewStats = () => {
             <SectionHeader icon={<SlidersIcon />} title={t('stats.tabs.setupConfig')} subtitle={t('stats.shortcuts.configDesc')} />
 
             {statsLoading && (
-              <div className="flex items-center justify-center gap-3 py-8">
-                <LoadingSpinner />
+              <div className="flex flex-col items-center justify-center gap-4 py-8">
+                <LoadingSpinner className="" />
               </div>
             )}
             {statsError && <ErrorBanner msg={statsError} />}
